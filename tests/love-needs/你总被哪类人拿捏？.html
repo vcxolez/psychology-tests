@@ -1,0 +1,2151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>心动档案 · 你总被哪类人拿捏？</title>
+<style>
+  :root {
+    --bg: #F4F9FC;
+    --bg-deep: #E4EFF7;
+    --paper: #FFFFFF;
+    --ink: #0E1015;
+    --muted: #586274;
+    --blue: #2554FF;
+    --blue-tint: #E3EBFF;
+    --coral: #FF3852;
+    --jade: #00A878;
+    --gold: #FFB703;
+    --r: 4px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  button { font-family: inherit; }
+
+  body.is-home {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .app {
+    width: min(1220px, 100%);
+    margin: 0 auto;
+    padding: 18px clamp(18px, 3.6vw, 44px) 28px;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  body.is-home .app {
+    height: 100dvh;
+    min-height: 0;
+    padding-bottom: 18px;
+  }
+
+  .screen { display: none; flex: 1; width: 100%; min-height: 0; }
+  .screen.active { display: flex; flex-direction: column; animation: fadeUp .36s cubic-bezier(.22,.8,.36,1) both; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes shuffleTilt {
+    0% { transform: rotate(-7deg) translateY(0); }
+    50% { transform: rotate(5deg) translateY(-9px); }
+    100% { transform: rotate(0) translateY(0); }
+  }
+  @keyframes stampPop {
+    0% { opacity: 0; transform: rotate(-14deg) scale(1.22); }
+    100% { opacity: 1; transform: rotate(-6deg) scale(1); }
+  }
+  @keyframes floatFront {
+    0%, 100% { transform: translateY(0px) rotate(1.2deg); }
+    50% { transform: translateY(-6px) rotate(1.8deg); }
+  }
+
+  /* 顶部刊头 */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0 14px;
+    border-bottom: 2px solid var(--ink);
+    flex-shrink: 0;
+  }
+  .brand {
+    font-size: 16px;
+    font-weight: 950;
+    letter-spacing: -.03em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-sq {
+    width: 18px;
+    height: 18px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 900;
+    display: grid;
+    place-items: center;
+  }
+  .issue-tag {
+    font-size: 11px;
+    font-weight: 850;
+    letter-spacing: .12em;
+    color: var(--muted);
+  }
+
+  /* ========== 首页 ========== */
+  .home-stage {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1.02fr 1.08fr;
+    gap: clamp(24px, 4vw, 64px);
+    align-items: center;
+    padding: clamp(8px, 2vh, 24px) 0;
+  }
+
+  .home-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: clamp(16px, 2.4vh, 26px);
+    padding-left: clamp(0px, 1.5vw, 18px);
+  }
+
+  .home-h1 {
+    margin: 0;
+    font-size: clamp(58px, 7.6vw, 114px);
+    line-height: .9;
+    letter-spacing: -.065em;
+    font-weight: 950;
+  }
+  .home-h1 .line-blue {
+    position: relative;
+    display: inline-block;
+    color: var(--blue);
+  }
+  .home-h1 .line-blue::after {
+    content: "";
+    position: absolute;
+    left: -2%;
+    right: -2%;
+    bottom: .08em;
+    height: .22em;
+    background: rgba(37, 84, 255, .18);
+    z-index: -1;
+  }
+
+  .home-lead {
+    margin: 0;
+    font-size: clamp(15px, 1.45vw, 18px);
+    line-height: 1.65;
+    color: var(--muted);
+    font-weight: 650;
+    max-width: 440px;
+  }
+  .home-lead strong {
+    color: var(--ink);
+    font-weight: 900;
+  }
+
+  .open-btn {
+    border: 2px solid var(--ink);
+    background: var(--ink);
+    color: #fff;
+    border-radius: var(--r);
+    padding: 15px 30px;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: .04em;
+    cursor: pointer;
+    box-shadow: 5px 5px 0 var(--blue);
+    transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .open-btn:hover {
+    background: var(--blue);
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 var(--ink);
+  }
+  .open-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--blue);
+  }
+
+  /* 三叠竖卡组 */
+  .home-right {
+    position: relative;
+    height: min(470px, 66dvh);
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .trio-wrap {
+    position: relative;
+    width: min(540px, 100%);
+    height: 100%;
+    cursor: pointer;
+  }
+
+  .t-card {
+    position: absolute;
+    border: 2.5px solid var(--ink);
+    border-radius: 6px;
+    padding: clamp(16px, 2.2vw, 24px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform .32s cubic-bezier(.22,.8,.36,1), box-shadow .25s ease;
+  }
+
+  .t-card.card-left {
+    width: clamp(210px, 23vw, 265px);
+    height: clamp(290px, 38vh, 360px);
+    left: clamp(6px, 2vw, 26px);
+    top: clamp(32px, 5vh, 54px);
+    background: var(--paper);
+    box-shadow: 7px 7px 0 var(--ink);
+    transform: rotate(-7.5deg);
+    z-index: 1;
+  }
+
+  .t-card.card-right {
+    width: clamp(210px, 23vw, 265px);
+    height: clamp(290px, 38vh, 360px);
+    right: clamp(6px, 2vw, 26px);
+    top: clamp(26px, 4vh, 46px);
+    background: var(--paper);
+    box-shadow: 7px 7px 0 var(--ink);
+    transform: rotate(7.5deg);
+    z-index: 1;
+  }
+
+  .t-card.card-center {
+    width: clamp(232px, 25vw, 290px);
+    height: clamp(325px, 43vh, 405px);
+    left: 50%;
+    top: clamp(12px, 2vh, 22px);
+    margin-left: calc(clamp(232px, 25vw, 290px) / -2);
+    background: var(--blue);
+    color: #fff;
+    box-shadow: 10px 10px 0 var(--ink);
+    z-index: 3;
+    animation: floatFront 4.8s ease-in-out infinite;
+  }
+
+  .trio-wrap:hover .card-left {
+    transform: rotate(-10deg) translate(-6px, 2px);
+  }
+  .trio-wrap:hover .card-right {
+    transform: rotate(10deg) translate(6px, 2px);
+  }
+  .trio-wrap:hover .card-center {
+    animation-play-state: paused;
+    transform: translateY(-6px) rotate(0deg);
+    box-shadow: 12px 12px 0 var(--ink);
+  }
+
+  .tc-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .tc-badge {
+    background: var(--ink);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 4px 8px;
+    border-radius: 2px;
+  }
+  .card-center .tc-badge {
+    background: #fff;
+    color: var(--ink);
+  }
+  .tc-code {
+    font-size: 11px;
+    font-weight: 850;
+    opacity: .72;
+  }
+
+  .tc-title {
+    margin: 10px 0 8px;
+    font-size: clamp(20px, 2.2vw, 27px);
+    line-height: 1.08;
+    letter-spacing: -.04em;
+    font-weight: 950;
+  }
+  .card-right .tc-title .accent-word {
+    color: var(--coral);
+  }
+
+  .tc-copy {
+    margin: 0;
+    font-size: clamp(12px, 1.1vw, 13.5px);
+    line-height: 1.55;
+    font-weight: 600;
+    opacity: .86;
+  }
+
+  .tc-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 850;
+    border-top: 1.5px solid currentColor;
+    padding-top: 8px;
+    opacity: .8;
+  }
+
+  /* ========== 答题页 ========== */
+  .quiz-wrap {
+    max-width: 860px;
+    width: 100%;
+    margin: 0 auto;
+    padding-top: 14px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .quiz-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+  .quiz-meta span { font-size: 12px; font-weight: 900; color: var(--muted); letter-spacing: .08em; }
+  .quiz-meta b { font-size: 18px; font-weight: 950; }
+
+  .meter-bar {
+    display: grid;
+    gap: 4px;
+    margin-bottom: 18px;
+  }
+  .meter-seg {
+    height: 9px;
+    border: 1.5px solid var(--ink);
+    background: #fff;
+    transition: background .16s ease, transform .16s ease;
+  }
+  .meter-seg.done { background: var(--ink); }
+  .meter-seg.now { background: var(--blue); transform: scaleY(1.35); }
+  .meter-seg.bonus-seg { border-color: var(--coral); background: rgba(255, 56, 82, .22); }
+  .meter-seg.bonus-seg.done { background: var(--coral); }
+
+  .q-card {
+    background: #fff;
+    border: 2.5px solid var(--ink);
+    border-radius: var(--r);
+    box-shadow: 9px 9px 0 var(--ink);
+    padding: clamp(22px, 3.4vw, 38px);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 420px;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  .q-card.bonus-revealed {
+    border-color: var(--coral);
+    box-shadow: 9px 9px 0 var(--coral);
+  }
+  .bonus-badge {
+    display: none;
+    align-self: flex-start;
+    background: var(--coral);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 950;
+    letter-spacing: .08em;
+    padding: 5px 10px;
+    margin-bottom: 12px;
+  }
+  .q-card.bonus-revealed .bonus-badge { display: inline-block; animation: stampPop .24s ease both; }
+
+  .q-tags { display: flex; gap: 8px; margin-bottom: 14px; }
+  .q-tags span {
+    font-size: 11px;
+    font-weight: 900;
+    padding: 4px 8px;
+    border: 1.5px solid var(--ink);
+    background: var(--bg);
+  }
+  .q-tags span.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+  .q-prompt {
+    margin: 0 0 22px;
+    font-size: clamp(21px, 3.2vw, 32px);
+    line-height: 1.35;
+    letter-spacing: -.03em;
+    font-weight: 950;
+  }
+
+  .opt-list { display: grid; gap: 10px; margin-top: auto; }
+  .opt-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+    border: 1.5px solid var(--ink);
+    background: #fff;
+    border-radius: 3px;
+    padding: 13px 15px;
+    font-size: 14.5px;
+    line-height: 1.58;
+    font-weight: 650;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background .14s ease, color .14s ease, transform .12s ease, box-shadow .14s ease;
+  }
+  .opt-btn:hover { background: var(--blue-tint); }
+  .opt-btn:active { transform: scale(.992); }
+  .opt-key {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+    border: 1.5px solid var(--ink);
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 900;
+    background: var(--bg);
+    margin-top: 1px;
+  }
+  .opt-btn.picked {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+    box-shadow: 4px 4px 0 var(--ink);
+    transform: translate(-2px, -2px);
+  }
+  .opt-btn.picked .opt-key { background: #fff; color: var(--blue); border-color: #fff; }
+
+  .q-stamp {
+    align-self: flex-start;
+    margin-top: 14px;
+    font-size: 11px;
+    font-weight: 950;
+    border: 2px solid var(--jade);
+    color: var(--jade);
+    padding: 4px 9px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .q-stamp.show { animation: stampPop .25s ease both; }
+  .q-stamp.warn { border-color: var(--coral); color: var(--coral); }
+
+  .q-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; }
+  .btn-sub {
+    border: 2px solid var(--ink);
+    background: #fff;
+    color: var(--ink);
+    padding: 12px 18px;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    border-radius: 3px;
+  }
+  .btn-sub:disabled { opacity: .3; cursor: not-allowed; }
+  .btn-main {
+    border: 2px solid var(--ink);
+    background: var(--ink);
+    color: #fff;
+    padding: 12px 22px;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    border-radius: 3px;
+    box-shadow: 4px 4px 0 var(--blue);
+  }
+
+  /* ========== 过场与砸卡衔接 ========== */
+  .wait-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+  }
+  .wait-cards { display: flex; gap: 14px; }
+  .w-card {
+    width: clamp(88px, 13vw, 124px);
+    height: clamp(128px, 19vw, 180px);
+    border: 2px solid var(--ink);
+    background: #fff;
+    box-shadow: 6px 6px 0 var(--ink);
+    display: grid;
+    place-items: center;
+    font-size: clamp(24px, 3.6vw, 38px);
+    font-weight: 950;
+    animation: shuffleTilt 1.05s ease-in-out infinite alternate;
+  }
+  .w-card:nth-child(1) { background: var(--blue); color: #fff; animation-delay: 0s; }
+  .w-card:nth-child(2) { animation-delay: .15s; }
+  .w-card:nth-child(3) { background: var(--coral); color: #fff; animation-delay: .3s; }
+  .wait-label { font-size: clamp(18px, 2.5vw, 25px); font-weight: 950; }
+
+  .slam-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(244, 249, 252, .94);
+    backdrop-filter: blur(4px);
+    padding: 20px;
+    transition: opacity .36s ease;
+  }
+  .slam-layer.active { display: flex; opacity: 1; }
+  .slam-layer.fading { opacity: 0; pointer-events: none; }
+
+  .slam-card {
+    width: min(980px, calc(100vw - 32px));
+    background: #fff;
+    border: 2.5px solid var(--ink);
+    border-radius: var(--r);
+    box-shadow: 12px 12px 0 var(--slam-c, var(--blue));
+    padding: clamp(24px, 4vw, 44px);
+    opacity: 0;
+    transform: translateY(-34px) scale(1.03);
+    transition: transform .36s cubic-bezier(.22,.85,.36,1), opacity .28s ease;
+  }
+  .slam-card.ready { opacity: 1; transform: translateY(0) scale(1); }
+  .slam-card.drop {
+    opacity: 0;
+    transform: translateY(22px) scale(.985);
+    transition: transform .36s cubic-bezier(.4,0,.2,1), opacity .32s ease;
+  }
+
+  /* ========== 结果页 ========== */
+  .report-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(26px, 3.6vw, 40px);
+    padding: 8px 0 36px;
+  }
+
+  .hero-card {
+    background: #fff;
+    border: 2.5px solid var(--ink);
+    border-radius: var(--r);
+    box-shadow: 11px 11px 0 var(--accent-c, var(--blue));
+    padding: clamp(24px, 4vw, 44px);
+    opacity: 0;
+    transform: translateY(16px);
+    transition: transform .42s cubic-bezier(.22,.8,.36,1), opacity .36s ease;
+  }
+  .hero-card.landed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .hc-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .hc-tag { background: var(--ink); color: #fff; font-size: 10.5px; font-weight: 950; letter-spacing: .12em; padding: 5px 9px; }
+  .hc-badge {
+    font-size: 11px;
+    font-weight: 950;
+    color: var(--accent-c, var(--blue));
+    border: 1.5px solid var(--accent-c, var(--blue));
+    padding: 4px 9px;
+    background: var(--bg);
+  }
+  .hc-title {
+    display: block;
+    width: 100%;
+    margin: 0 0 14px;
+    font-size: clamp(36px, 5.6vw, 70px);
+    line-height: 1.18;
+    letter-spacing: -.03em;
+    font-weight: 950;
+    color: var(--ink);
+  }
+  .hc-verdict {
+    margin: 0 0 22px;
+    font-size: clamp(18px, 2.2vw, 23px);
+    line-height: 1.5;
+    font-weight: 850;
+    max-width: 840px;
+  }
+  .hc-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 14px;
+    border-top: 2px solid var(--ink);
+    padding-top: 16px;
+  }
+  .hc-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .hc-chips span { font-size: 11px; font-weight: 900; border: 1.5px solid var(--ink); padding: 5px 9px; background: var(--bg); }
+  .hc-score { text-align: right; line-height: .9; }
+  .hc-score b { display: block; font-size: clamp(40px, 5.8vw, 66px); font-weight: 950; color: var(--accent-c, var(--blue)); font-variant-numeric: tabular-nums; }
+  .hc-score span { font-size: 10px; font-weight: 950; letter-spacing: .14em; color: var(--muted); }
+
+  .mod-split {
+    display: grid;
+    grid-template-columns: 0.36fr 0.64fr;
+    gap: 24px;
+    border-top: 3px solid var(--ink);
+    padding-top: 20px;
+  }
+  .mod-split h3 { margin: 0 0 8px; font-size: clamp(24px, 3vw, 34px); font-weight: 950; letter-spacing: -.04em; line-height: 1.15; }
+  .mod-split .sub { margin: 0; font-size: 12.5px; font-weight: 800; color: var(--muted); }
+  .mod-split .copy { display: grid; gap: 14px; font-size: clamp(15px, 1.5vw, 17px); line-height: 1.85; font-weight: 600; }
+  .mod-split .copy p { margin: 0; }
+  .mod-split .callout { background: var(--blue-tint); border-left: 5px solid var(--accent-c, var(--blue)); padding: 14px 16px; font-weight: 750; }
+
+  .mod-trilogy {
+    background: #fff;
+    border: 2px solid var(--ink);
+    padding: clamp(20px, 3vw, 32px);
+  }
+  .kicker { font-size: 11px; font-weight: 950; letter-spacing: .14em; color: var(--blue); margin-bottom: 6px; }
+  .sec-h3 { margin: 0 0 20px; font-size: clamp(22px, 2.8vw, 30px); font-weight: 950; letter-spacing: -.03em; }
+  .trilogy-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .tri-col { border-top: 4px solid var(--ink); padding-top: 12px; }
+  .tri-col:nth-child(2) { border-top-color: var(--blue); }
+  .tri-col:nth-child(3) { border-top-color: var(--coral); }
+  .tri-step { font-size: 11px; font-weight: 950; color: var(--muted); margin-bottom: 6px; }
+  .tri-col h4 { margin: 0 0 8px; font-size: 18px; font-weight: 950; }
+  .tri-col p { margin: 0; font-size: 14px; line-height: 1.78; font-weight: 600; }
+
+  .ev-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .ev-box { background: var(--bg-deep); border-left: 6px solid var(--jade); padding: 18px 20px; }
+  .ev-box:nth-child(2) { border-left-color: var(--blue); }
+  .ev-sc { font-size: 11px; font-weight: 950; color: var(--muted); margin-bottom: 6px; }
+  .ev-qt { font-size: 16px; font-weight: 950; margin-bottom: 10px; }
+  .ev-an { margin: 0; font-size: 14px; line-height: 1.75; font-weight: 600; }
+
+  .guide-grid { display: grid; grid-template-columns: 1fr 1fr; border: 2.5px solid var(--ink); }
+  .g-left { background: #FFF2F4; padding: clamp(18px, 2.8vw, 28px); border-right: 2.5px solid var(--ink); }
+  .g-right { background: #EBFAF5; padding: clamp(18px, 2.8vw, 28px); }
+  .g-tag { display: inline-block; font-size: 11px; font-weight: 950; color: #fff; padding: 4px 8px; margin-bottom: 10px; }
+  .g-left .g-tag { background: var(--coral); }
+  .g-right .g-tag { background: var(--jade); }
+  .guide-grid h4 { margin: 0 0 10px; font-size: 19px; font-weight: 950; }
+  .guide-grid p { margin: 0; font-size: 14.5px; line-height: 1.82; font-weight: 650; }
+
+  .bottom-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 20px; align-items: start; }
+  .dims-box { background: #fff; border: 2px solid var(--ink); padding: 20px; }
+  .dims-list { display: grid; gap: 10px; }
+  .d-row { display: grid; grid-template-columns: 74px 1fr 38px; gap: 10px; align-items: center; }
+  .d-name { font-size: 12px; font-weight: 950; }
+  .d-track { height: 11px; background: var(--bg-deep); border: 1.5px solid var(--ink); overflow: hidden; }
+  .d-fill { height: 100%; }
+  .d-num { font-size: 11.5px; font-weight: 950; text-align: right; color: var(--muted); }
+
+  .nemesis-box {
+    background: var(--ink);
+    color: #fff;
+    padding: 22px;
+    border: 2px solid var(--ink);
+    box-shadow: 7px 7px 0 var(--accent-c, var(--blue));
+  }
+  .nemesis-box .n-k { font-size: 11px; font-weight: 900; color: var(--gold); letter-spacing: .1em; margin-bottom: 8px; }
+  .nemesis-box h4 { margin: 0 0 10px; font-size: 22px; font-weight: 950; }
+  .nemesis-box p { margin: 0; font-size: 14px; line-height: 1.78; color: rgba(255,255,255,.88); }
+
+  .poster-cta {
+    background: #fff;
+    border: 2.5px solid var(--ink);
+    border-radius: var(--r);
+    padding: 28px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 8px 8px 0 var(--blue);
+    transition: transform .15s;
+  }
+  .poster-cta:hover { transform: translate(-2px, -2px); box-shadow: 10px 10px 0 var(--blue); }
+  .poster-cta h3 { margin: 0 0 10px; font-size: 24px; font-weight: 950; }
+  .poster-cta p { margin: 0 auto 18px; max-width: 380px; font-size: 14px; color: var(--muted); font-weight: 650; }
+  .poster-cta .btn-dark { display: inline-block; background: var(--ink); color: #fff; font-weight: 950; font-size: 15px; padding: 13px 28px; border: 2px solid var(--ink); }
+
+  .retest-row { display: flex; justify-content: center; }
+  .note-foot { font-size: 11px; line-height: 1.7; color: var(--muted); text-align: center; font-weight: 650; margin: 0; }
+
+  /* 分享弹窗 */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(14, 16, 21, .86);
+    z-index: 1000;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    backdrop-filter: blur(5px);
+  }
+  .modal-bg.active { display: flex; animation: fadeUp .2s ease both; }
+  .canvas-frame { max-height: 76vh; max-width: 100%; aspect-ratio: 1080 / 1440; border: 2px solid #fff; background: #fff; }
+  .canvas-frame canvas { width: 100%; height: 100%; display: block; }
+  .modal-btns { display: flex; gap: 12px; margin-top: 16px; }
+  .modal-btns button {
+    border: 2px solid #fff;
+    background: transparent;
+    color: #fff;
+    padding: 11px 22px;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .modal-btns button:hover { background: #fff; color: var(--ink); }
+  .modal-btns button.save { background: var(--blue); border-color: var(--blue); }
+
+  @media (max-width: 900px) {
+    body.is-home { height: auto; overflow: auto; }
+    body.is-home .app { height: auto; min-height: 100dvh; }
+    .home-stage { grid-template-columns: 1fr; gap: 24px; }
+    .home-right { height: 340px; }
+    .hc-title { font-size: 36px; }
+    .mod-split, .trilogy-grid, .ev-grid, .guide-grid, .bottom-grid { grid-template-columns: 1fr; }
+    .g-left { border-right: none; border-bottom: 2.5px solid var(--ink); }
+  }
+</style>
+</head>
+<body class="is-home">
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><span class="brand-sq">心</span>心动档案</div>
+    <div class="issue-tag">ATTRACTION ARCHIVE</div>
+  </header>
+
+  <!-- 首页 -->
+  <section id="screen-start" class="screen active">
+    <div class="home-stage">
+      <div class="home-left">
+        <h1 class="home-h1">你总被<br><span class="line-blue">哪类人</span><br>拿捏？</h1>
+        <p class="home-lead"><strong>别急着挑人</strong>，先看看你会在哪一秒失控。<strong>有些动心，根本轮不到理智出场。</strong></p>
+        <button type="button" class="open-btn" onclick="startTest()">开始 →</button>
+      </div>
+
+      <div class="home-right">
+        <div class="trio-wrap" id="trio-wrap" onclick="cycleTrioCards()">
+          <div class="t-card card-left">
+            <div class="tc-top">
+              <span class="tc-badge" id="l-badge">反应卡</span>
+              <span class="tc-code" id="l-code">NO.01</span>
+            </div>
+            <div>
+              <h3 class="tc-title" id="l-title">话不说满</h3>
+              <p class="tc-copy" id="l-copy">他越不把话说死，你越在脑子里替他补完一整季连续剧。</p>
+            </div>
+            <div class="tc-foot"><span>吸引信号</span><span id="l-num">01</span></div>
+          </div>
+
+          <div class="t-card card-center">
+            <div class="tc-top">
+              <span class="tc-badge" id="c-badge">本命卡</span>
+              <span class="tc-code" id="c-code">档案生成中</span>
+            </div>
+            <div>
+              <h3 class="tc-title" id="c-title">你总被<br>哪类人<br>拿捏</h3>
+              <p class="tc-copy" id="c-copy">答案不在选项里，在你自己都没想到的那个反应里。</p>
+            </div>
+            <div class="tc-foot"><span>ATTRACTION</span><span id="c-num">02</span></div>
+          </div>
+
+          <div class="t-card card-right">
+            <div class="tc-top">
+              <span class="tc-badge" id="r-badge">破防点</span>
+              <span class="tc-code" id="r-code">No.11</span>
+            </div>
+            <div>
+              <h3 class="tc-title" id="r-title">只对你<br><span class="accent-word">破例</span></h3>
+              <p class="tc-copy" id="r-copy">对谁都客气得像客服，偏偏在你这儿漏出一丁点不一样。</p>
+            </div>
+            <div class="tc-foot"><span>???</span><span id="r-num">03</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 答题页 -->
+  <section id="screen-quiz" class="screen">
+    <div class="quiz-wrap">
+      <div class="quiz-meta">
+        <span>REACTION LOG</span>
+        <b id="q-progress">0 / 18</b>
+      </div>
+      <div class="meter-bar" id="meter-bar"></div>
+
+      <div class="q-card" id="q-card">
+        <div class="bonus-badge">临时附加题</div>
+        <div class="q-tags">
+          <span class="primary" id="q-kind">情景反应</span>
+          <span id="q-scene">现场</span>
+          <span id="q-no">01</span>
+        </div>
+        <h2 class="q-prompt" id="q-prompt"></h2>
+        <div class="opt-list" id="opt-list"></div>
+        <div class="q-stamp" id="q-stamp">已记录</div>
+        <div class="q-nav">
+          <button type="button" class="btn-sub" id="btn-prev" onclick="prevQ()">上一题</button>
+          <button type="button" class="btn-main" id="btn-next" onclick="nextQ()">下一题 →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 过场页 -->
+  <section id="screen-wait" class="screen">
+    <div class="wait-stage">
+      <div class="wait-cards">
+        <div class="w-card">A</div>
+        <div class="w-card">?</div>
+        <div class="w-card">F</div>
+      </div>
+      <div class="wait-label" id="wait-label">洗牌中</div>
+    </div>
+  </section>
+
+  <!-- 结果页 -->
+  <section id="screen-result" class="screen">
+    <div class="report-wrap" id="report-wrap">
+      <div class="hero-card" id="hero-card">
+        <div class="hc-top">
+          <div class="hc-tag">ATTRACTION PROFILE</div>
+          <div class="hc-badge" id="r-badge">核心倾向</div>
+        </div>
+        <h2 class="hc-title" id="r-title">—</h2>
+        <p class="hc-verdict" id="r-verdict">—</p>
+        <div class="hc-foot">
+          <div class="hc-chips" id="r-chips"></div>
+          <div class="hc-score">
+            <b id="r-score">--</b>
+            <span>拿捏指数</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mod-split">
+        <div>
+          <h3>为什么偏偏是<br>这类人拿捏你？</h3>
+          <p class="sub">吸引机制与潜意识防御</p>
+        </div>
+        <div class="copy">
+          <p id="r-portrait"></p>
+          <div class="callout" id="r-defense"></div>
+        </div>
+      </div>
+
+      <div class="mod-trilogy">
+        <div class="kicker">RELATIONSHIP SCRIPT</div>
+        <h3 class="sec-h3">遇到这类人时的三步沦陷过程</h3>
+        <div class="trilogy-grid">
+          <div class="tri-col">
+            <div class="tri-step">01 · 初遇滤镜</div>
+            <h4 id="r-s1-t"></h4>
+            <p id="r-s1-d"></p>
+          </div>
+          <div class="tri-col">
+            <div class="tri-step">02 · 上头信号</div>
+            <h4 id="r-s2-t"></h4>
+            <p id="r-s2-d"></p>
+          </div>
+          <div class="tri-col">
+            <div class="tri-step">03 · 致命死穴</div>
+            <h4 id="r-s3-t"></h4>
+            <p id="r-s3-d"></p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="kicker">RESPONSE EVIDENCE</div>
+        <h3 class="sec-h3">作答现场拆解</h3>
+        <div class="ev-grid" id="r-ev-grid"></div>
+      </div>
+
+      <div class="guide-grid">
+        <div class="g-left">
+          <span class="g-tag">惯性踩坑</span>
+          <h4>容易自己吓自己的盲区</h4>
+          <p id="r-blind"></p>
+        </div>
+        <div class="g-right">
+          <span class="g-tag">反拿捏动作</span>
+          <h4>把节奏拉回来的做法</h4>
+          <p id="r-advice"></p>
+        </div>
+      </div>
+
+      <div class="bottom-grid">
+        <div class="dims-box">
+          <div class="kicker">EIGHT DIMENSIONS</div>
+          <h3 class="sec-h3" style="margin-bottom:14px;">八维敏感度</h3>
+          <div class="dims-list" id="r-dims"></div>
+        </div>
+        <div class="nemesis-box">
+          <div class="n-k">COUNTER TYPE</div>
+          <h4 id="r-counter-t"></h4>
+          <p id="r-counter-d"></p>
+        </div>
+      </div>
+
+      <div class="poster-cta" onclick="openPoster()">
+        <h3>生成破防对话卡</h3>
+        <p>把你的嘴硬台词和闺蜜毒舌拆台拼成一张图，发出去直接社死或封神。</p>
+        <div class="btn-dark">查看对话卡</div>
+      </div>
+
+      <div class="retest-row">
+        <button type="button" class="btn-sub" onclick="backHome()">重新测试</button>
+      </div>
+      <p class="note-foot">仅供自我探索与娱乐参考，不构成专业心理或医学诊断。结果在本地浏览器生成，不上传任何数据。</p>
+    </div>
+  </section>
+</div>
+
+<!-- 砸卡层 -->
+<div class="slam-layer" id="slam-layer">
+  <div class="slam-card" id="slam-card">
+    <div class="hc-top">
+      <div class="hc-tag">ATTRACTION PROFILE</div>
+      <div class="hc-badge" id="sl-badge">核心倾向</div>
+    </div>
+    <h2 class="hc-title" id="sl-title">—</h2>
+    <p class="hc-verdict" id="sl-verdict">—</p>
+    <div class="hc-foot">
+      <div class="hc-chips" id="sl-chips"></div>
+      <div class="hc-score">
+        <b id="sl-score">0</b>
+        <span>拿捏指数</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 分享海报弹窗 -->
+<div class="modal-bg" id="poster-modal">
+  <div class="canvas-frame">
+    <canvas id="poster-canvas" width="1080" height="1440"></canvas>
+  </div>
+  <div class="modal-btns">
+    <button type="button" onclick="closePoster()">关闭</button>
+    <button type="button" class="save" onclick="savePoster()">保存图片</button>
+  </div>
+</div>
+
+<script>
+const DIM = {
+  M: { name: "神秘留白" }, S: { name: "情绪稳定" }, E: { name: "直球表达" }, R: { name: "反差张力" },
+  A: { name: "审美质感" }, C: { name: "细腻共情" }, D: { name: "冒险刺激" }, K: { name: "气场掌控" }
+};
+
+const TRIO_SETS = [
+  {
+    l: { badge: "反应卡", code: "NO.01", title: "话不说满", copy: "他越不把话说死，你越在脑子里替他补完一整季连续剧。", num: "01" },
+    c: { badge: "本命卡", code: "档案生成中", title: "你总被<br>哪类人<br>拿捏", copy: "答案不在选项里，在你自己都没想到的那个反应里。", num: "02" },
+    r: { badge: "破防点", code: "No.11", title: "只对你<br><span class=\"accent-word\">破例</span>", copy: "对谁都客气得像客服，偏偏在你这儿漏出一丁点不一样。", num: "03" }
+  },
+  {
+    l: { badge: "嘴硬卡", code: "NO.04", title: "我不看脸", copy: "说完这句话三分钟，看到他穿件顺眼的卫衣走过来，你当场改口。", num: "04" },
+    c: { badge: "本命卡", code: "档案生成中", title: "嘴上说<br>很清醒<br>心里已沦陷", copy: "你以为你在挑人，其实你的反应早就把底牌漏光了。", num: "05" },
+    r: { badge: "反差卡", code: "No.08", title: "冷脸<br><span class=\"accent-word\">突然笑</span>", copy: "平时像块冰，偏偏在你这儿化得悄无声息。", num: "06" }
+  },
+  {
+    l: { badge: "内耗卡", code: "NO.06", title: "秒回戒断", copy: "平时三小时不回也没事，今天晚了十分钟你就开始怀疑人生。", num: "07" },
+    c: { badge: "本命卡", code: "档案生成中", title: "哪一种<br>信号最能<br>击穿你", copy: "不是轰轰烈烈，是那种刚好踩在你软肋上的小动作。", num: "08" },
+    r: { badge: "直球卡", code: "No.09", title: "明牌<br><span class=\"accent-word\">上头</span>", copy: "弯弯绕绕让你犯困，一句干脆利落的喜欢反而让你心跳漏拍。", num: "09" }
+  }
+];
+let trioIdx = 0;
+
+function cycleTrioCards() {
+  trioIdx = (trioIdx + 1) % TRIO_SETS.length;
+  const s = TRIO_SETS[trioIdx];
+  document.getElementById("l-badge").textContent = s.l.badge;
+  document.getElementById("l-code").textContent = s.l.code;
+  document.getElementById("l-title").innerHTML = s.l.title;
+  document.getElementById("l-copy").textContent = s.l.copy;
+  document.getElementById("l-num").textContent = s.l.num;
+
+  document.getElementById("c-badge").textContent = s.c.badge;
+  document.getElementById("c-code").textContent = s.c.code;
+  document.getElementById("c-title").innerHTML = s.c.title;
+  document.getElementById("c-copy").textContent = s.c.copy;
+  document.getElementById("c-num").textContent = s.c.num;
+
+  document.getElementById("r-badge").textContent = s.r.badge;
+  document.getElementById("r-code").textContent = s.r.code;
+  document.getElementById("r-title").innerHTML = s.r.title;
+  document.getElementById("r-copy").textContent = s.r.copy;
+  document.getElementById("r-num").textContent = s.r.num;
+}
+
+const PROFILES_18 = [
+  {
+    id: "p01", name: "冷脸偏爱型", badge: "克制反差", accent: "#2554FF",
+    vec: { M: 3, R: 3, K: 2, S: 1, E: 0, A: 1, C: 1, D: 1 },
+    verdict: "你吃的可不是高冷，而是“他对谁都像冰块，唯独在你这儿化掉一点点”的VIP感。",
+    chips: ["只对你破例", "话不说满", "克制松动"],
+    dialogue: [
+      { speaker: "你", text: "我最烦那种装高冷、爱答不理的人，我肯定不会栽在他们手里。" },
+      { speaker: "闺蜜", text: "哦？那昨天是谁盯着人家那句“嗯，刚忙完”看了二十分钟，还说这叫克制？" },
+      { speaker: "你", text: "那不一样！他对别人都是已读不回，唯独跟我多说了一个字！" },
+      { speaker: "闺蜜", text: "姐们，他那不是破例，他只是打字顺手多按了一下，你已经在脑内办完婚礼了。" }
+    ],
+    posterPunch: "嘴上嫌弃高冷，心里把人家一个字读出八百层深情。",
+    portrait: "一眼就能把底牌看透的人，你相处几天就会觉得没劲。真正能把你按在原地反复琢磨的，是那种平时话不多、边界感很强，却偏偏在某个小动作上对你松了口的人。",
+    defense: "你习惯先装作不在乎、绝不轻易先动心，怕自己一认真就输了阵；可一旦遇到那种“不哄你但悄悄照顾你”的人，你的防线会比谁都先塌。",
+    s1t: "先嫌弃，再忍不住多看一眼", s1d: "刚认识时他并不热情，你表面觉得这人怎么这么冷，心里却已经把他跟那些上来就献殷勤的人区分开了。",
+    s2t: "一个破例瞬间让你直接上头", s2d: "他突然记住你随口提过的忌口，或者在众人里唯独接住了你的冷场。你瞬间觉得“这人只对我这样”，心跳直接漏拍。",
+    s3t: "把难猜当深情，自己跟自己较劲", s3d: "一旦他开始忙或者少回消息，你不会直接问“你啥意思”，而是反复翻聊天记录，替他补完各种理由。",
+    blind: "别把“偶尔心情好给点甜头”当成“坚定偏爱”。真正喜欢你的人，不会让你长期处于猜谜状态。",
+    advice: "下次他再给模棱两可的信号时，直接丢一个明确邀约过去，看他是接住行动还是继续打太极。",
+    counterT: "天克：明牌直球派", counterD: "喜欢就明说、想见就约、从不让你猜的人，一开始可能让你觉得少了点拉扯，却最能把你从内耗里拽出来。"
+  },
+  {
+    id: "p02", name: "稳到不用演戏型", badge: "安心底盘", accent: "#00A878",
+    vec: { S: 3, C: 3, K: 1, M: 0, E: 1, R: 0, A: 1, D: 0 },
+    verdict: "你要的不是烟花炸裂，是情绪乱成一锅粥时，身边有人稳稳接住你的底盘。",
+    chips: ["记得小事", "不玩消失", "情绪不乱"],
+    dialogue: [
+      { speaker: "你", text: "我喜欢情绪稳的人，不折腾、不画饼，相处起来不累。" },
+      { speaker: "闺蜜", text: "你这不是找对象，你这是在找随身携带的降压药吧？" },
+      { speaker: "你", text: "怎么了？他帮我把乱七八糟的事理顺，还记得我不吃香菜，这不比那些会整活的强？" },
+      { speaker: "闺蜜", text: "强是强，但你昨晚因为人家晚回十分钟，已经把分手文案写到第三段了，这叫稳？" }
+    ],
+    posterPunch: "口口声声要情绪稳定，其实自己才是那个先慌神的小作文选手。",
+    portrait: "你平时挺能撑得住的，但越能撑，越渴望身边有一个不用解释、不用端着、哪怕你发脾气也不会跟着炸毛的人。对你来说，踏实不是平淡，而是最顶级的偏爱。",
+    defense: "你习惯先顾着别人的感受，怕麻烦别人，所以遇到愿意主动兜底、连小习惯都记住的人，会很快把信任交出去。",
+    s1t: "不用硬找话题的松弛感", s1d: "跟他待在一起哪怕沉默几分钟也不会尴尬，你会觉得这人靠谱、不折腾，相处起来不费脑子。",
+    s2t: "你乱成一锅粥时他不慌不忙", s2d: "当你工作崩了或心情跌谷底，他没有跟着慌也没有讲大道理，而是直接帮你把烂摊子理顺。",
+    s3t: "怕打破平静，把委屈全咽下去", s3d: "因为太看重稳，你容易把小委屈攒在心里不说，等攒过头了才突然爆发，把原本平静的氛围搞砸。",
+    blind: "稳重不等于没有脾气，也不等于会读心术。一直忍着不说，只会让对方以为你啥事没有。",
+    advice: "在日常小事上直接说“我希望你怎么做”，把“等他自己悟出来”改成“直接对齐需求”。",
+    counterT: "天克：高能折腾派", counterD: "计划天天变、情绪过山车、喜欢半夜搞突袭的人，会让你觉得电量瞬间被抽干。"
+  },
+  {
+    id: "p03", name: "接梗同频型", badge: "语言共振", accent: "#2554FF",
+    vec: { E: 3, R: 2, D: 2, M: 1, S: 0, A: 1, C: 1, K: 0 },
+    verdict: "聊得来比长得帅更能勾走你的魂，接不住你的梗直接判出局。",
+    chips: ["有来有回", "幽默不油", "一点就透"],
+    dialogue: [
+      { speaker: "你", text: "我这人挺现实的，不光看皮囊，还得看灵魂能不能对上话。" },
+      { speaker: "闺蜜", text: "得了吧，昨天那个人就接了你一个冷笑话，你当场笑得差点把奶茶喷屏幕上。" },
+      { speaker: "你", text: "你不懂！一般人根本接不住那个点，他秒懂还顺手接了个更绝的！" },
+      { speaker: "闺蜜", text: "灵魂共鸣个鬼，人家只是刷短视频比你多两小时，背熟了同一批烂梗而已。" }
+    ],
+    posterPunch: "以为遇到了灵魂知音，结果只是刷到了同一批互联网烂梗。",
+    portrait: "你对那种答非所问、尬聊还要硬聊的人毫无耐心。真正能拿捏你的，是能跟你打乒乓球的人——你丢过去一个荒诞的梗，他不仅接住，还能顺手抛回一个更绝的。",
+    defense: "你喜欢用玩笑和调侃包装真实情绪，既护住了自己，也在暗暗测试谁能听懂你的弦外之音。",
+    s1t: "聊天框里根本停不下来", s1d: "刚聊没多久就觉得像认识很久，很多话不用铺垫就能接上，你开始频繁看手机等回复。",
+    s2t: "只有你们懂的荒诞默契", s2d: "你们一起吐槽同一件事、用同一套黑话自嘲，那种“也就你俩能这么聊”的私密感会让你迅速上头。",
+    s3t: "线上聊得飞起，线下没下文", s3d: "聊天框里嘴上王者，现实里却迟迟没有实际行动，或者一遇到认真分歧就用插科打诨糊弄过去。",
+    blind: "会接梗不代表会认真处对象。嘴上的机灵，很容易掩盖行动力上的敷衍。",
+    advice: "聊得开心时也留一只眼看现实，看看他在正经事上靠不靠谱，别把聊天搭子当成全部。",
+    counterT: "天克：闷葫芦冷场派", counterD: "半天憋不出一句话、你讲十句他回个嗯嗯的人，会让你觉得像在对着空气单口相声。"
+  },
+  {
+    id: "p04", name: "审美质感型", badge: "视觉秩序", accent: "#6D28D9",
+    vec: { A: 3, M: 2, K: 1, R: 1, S: 1, E: 0, C: 0, D: 0 },
+    verdict: "你不是肤浅的颜控，你是实在忍不了粗糙感、违和感和随便应付的人。",
+    chips: ["穿得克制", "气味干净", "细节讲究"],
+    dialogue: [
+      { speaker: "你", text: "我真不是看脸的人，我只是对审美和生活质感有基本要求。" },
+      { speaker: "闺蜜", text: "基本要求？那上次那个说话挺靠谱的男生，你怎么见完一面就说“他鞋带系得太敷衍”？" },
+      { speaker: "你", text: "细节见人品啊！整体色调都不搭，我看着难受！" },
+      { speaker: "闺蜜", text: "你这是找伴侣还是找搭配师？只要穿得像杂志模特，他哪怕把你卖了你都能夸他构图好。" }
+    ],
+    posterPunch: "嘴上说不看脸，其实连人家鞋带系得歪不歪都要打分。",
+    portrait: "打动你的往往不是夸张的讨好，而是克制的审美与生活细节：干净的衣着、舒服的气味、恰到好处的分寸感。你觉得一个人的审美，藏着他对生活的态度。",
+    defense: "你对粗糙、敷衍和油腻有天然排斥，高标准既是保护壳，也让你在遇到审美对味的人时容易放下戒心。",
+    s1t: "第一眼的气质锁定", s1d: "还没深入了解，对方的穿搭、谈吐节奏或随手挑的店就已经戳中你的审美点，觉得这人有点东西。",
+    s2t: "细节里的克制诱惑", s2d: "他不刻意炫耀，却在做事、选物或说话留白上透着干净的秩序感，让你忍不住想靠得更近。",
+    s3t: "滤镜太厚，忽略了性格硬伤", s3d: "因为太欣赏外在质感，你容易自动美化他的冷漠或自私，等看清本质时才发现审美救不了脾气。",
+    blind: "会挑衣服和餐厅不代表会爱人。精致的外壳下面，也可能藏着极其自我的内核。",
+    advice: "把审美当加分项，别当免死金牌。看他怎么对待服务人员、怎么处理压力，比看穿搭准。",
+    counterT: "天克：邋遢随性派", counterD: "不修边幅还理直气壮、审美完全不在一个频道的人，哪怕性格再好也很难让你心动。"
+  },
+  {
+    id: "p05", name: "被懂就破防型", badge: "情绪接住", accent: "#00A878",
+    vec: { C: 3, E: 2, S: 1, M: 1, R: 0, A: 0, D: 0, K: 0 },
+    verdict: "大道理你听够了，谁能接住你那句没说出口的委屈，你就栽在谁手里。",
+    chips: ["听懂潜台词", "先接情绪", "不讲道理"],
+    dialogue: [
+      { speaker: "你", text: "我平时挺独立的，没那么容易被谁一句话就打动。" },
+      { speaker: "闺蜜", text: "哦？那前天你加班崩溃，人家就回了句“先别扛了，吃口热的”，你怎么半夜两点给我发语音哭？" },
+      { speaker: "你", text: "你不知道，那句话刚好戳中我最累的点，我感觉他真的懂我……" },
+      { speaker: "闺蜜", text: "他懂你个头！他只是刚好饿了，顺便问一句吃什么，你给自己加了八百集苦情戏。" }
+    ],
+    posterPunch: "人家只是顺口问句吃什么，你已经感动得想把户口本交出去了。",
+    portrait: "你平时可能挺独立，但心里藏着很多细腻又难以言说的波动。遇到那种不急着评判你、而是先懂你为什么难过的人，你会瞬间觉得“终于有人听见我了”。",
+    defense: "你很少轻易向人示弱，怕被敷衍或说教；一旦有人精准踩中你的情绪痛点，你会产生强烈的宿命感。",
+    s1t: "一句话戳中隐秘心事", s1d: "你只是随口提了一句烦躁，他却敏锐察觉到你真正累的地方，没有说教而是顺着你的情绪走。",
+    s2t: "防线瞬间瓦解的时刻", s2d: "这种被理解的体验对你杀伤力极大，你会迅速把他划入自己人阵营，甚至开始毫无保留分享秘密。",
+    s3t: "把“懂你”当成“爱定了”", s3d: "善于共情的人往往对谁都体贴，你容易把他的善解人意当成专属偏爱，结果在对方转身时伤得最重。",
+    blind: "听得懂你的情绪，不代表愿意为你承担未来。共情力高的人，往往也容易对别人产生同样的共情。",
+    advice: "感动之余多问一句他做了什么，而不是只听他说了什么。真正值得托付的人，既懂心也扛事。",
+    counterT: "天克：直男讲理派", counterD: "你刚表达委屈，他就开始给你列一二三分析对错的人，会让你瞬间把想说的话全咽回去。"
+  },
+  {
+    id: "p06", name: "新鲜感续命型", badge: "高能打破", accent: "#FF3852",
+    vec: { D: 3, M: 2, E: 1, R: 1, S: 0, A: 0, C: 0, K: 1 },
+    verdict: "按部就班的日子让你犯困，只有打破常规、带点意外的人才能让你心跳加速。",
+    chips: ["说走就走", "打破安排", "制造惊喜"],
+    dialogue: [
+      { speaker: "你", text: "我挺想找个正经踏实的人过日子的，太闹腾的我也受不了。" },
+      { speaker: "闺蜜", text: "得了吧，那个按时作息、周末提前一周约你的，你不是说人家像老干部吗？" },
+      { speaker: "你", text: "跟老干部过日子有什么意思？至少得有点意外、有点火花吧！" },
+      { speaker: "闺蜜", text: "火花来了你又怕烫，天天在“好无聊”和“好心累”之间反复横跳，真是难伺候。" }
+    ],
+    posterPunch: "嫌踏实的人像老干部，偏爱搞突袭的人，结果天天坐过山车。",
+    portrait: "你骨子里不喜欢一成不变的剧本。比起提前一周规划好的标准约会，你更容易被突然的邀约、未知的路线和充满张力的互动点燃。",
+    defense: "你用追求新鲜和刺激来保持鲜活感，害怕关系过早变成枯燥的例行公事，一旦觉得无聊就会本能抽离。",
+    s1t: "打破无聊的瞬间", s1d: "他突然冒出一个出其不意的念头，或者用一种完全不按套路的方式接近你，你立刻觉得生活有了看点。",
+    s2t: "肾上腺素飙升的拉扯", s2d: "你们的互动充满不确定性，每一次见面都像开盲盒，这种高张力的情绪起伏让你觉得特别过瘾。",
+    s3t: "把不安感错当成心动", s3d: "高刺激往往伴随高波动，你可能会把对方的忽远忽近、情绪起伏当成激情，等热度退去才发现心很累。",
+    blind: "新鲜感总会过去，真正能走远的靠的是日常里的默契与担当，而不是永远靠刺激续命。",
+    advice: "享受心动的同时，观察他有没有情绪底线。一个只会制造刺激却不负责收场的人，别轻易押上全部。",
+    counterT: "天克：按部就班派", counterD: "每一步都在计划表里、连聊天都像汇报工作的人，会让你觉得像在提前过退休生活。"
+  },
+  {
+    id: "p07", name: "气场控场慕强型", badge: "定海主心骨", accent: "#2554FF",
+    vec: { K: 3, S: 2, M: 1, R: 0, A: 1, E: 0, C: 0, D: 1 },
+    verdict: "他越有主见、越能稳住局面，你就越想跟紧他的节奏。",
+    chips: ["能做决定", "稳得住场", "说话有分量"],
+    dialogue: [
+      { speaker: "你", text: "我崇拜独立清醒的人，绝对不会盲目听别人的。" },
+      { speaker: "闺蜜", text: "那昨天吃晚饭问你吃啥，你“随便都可以”，人家一句话定了去哪，你怎么一脸崇拜？" },
+      { speaker: "你", text: "这叫决断力！不像有些人犹豫半天还没个准信！" },
+      { speaker: "闺蜜", text: "等他连你明天穿什么都要替你定的时候，看你还觉不觉得这叫决断力。" }
+    ],
+    posterPunch: "自己懒得做决定还美其名曰“看重气场”，小心被安排得明明白白。",
+    portrait: "你很容易被那种自带定海神针气场的人吸引。面对选择困难或混乱场面时，只要有他在，事情好像就能立刻有了方向，这种掌控感让你格外安心。",
+    defense: "你在某些时刻其实不想做决定，希望有人能替你扛一部分压力，但这也让你容易在强势气场面前失去立场。",
+    s1t: "人群中一眼锁定的主心骨", s1d: "大家还在犹豫怎么办时，他几句话就把局势理清，这种不费吹灰之力掌控全局的状态让你觉得很有魅力。",
+    s2t: "顺理成章交出选择权", s2d: "从去哪吃怎么走到怎么处理麻烦，你越来越习惯听他的安排，甚至觉得被他带着走是一件很省心的事。",
+    s3t: "从有主见滑向太强势", s3d: "如果对方掌控欲过强，开始替你决定一切、否定你的想法，你会从一开始的崇拜变成压抑和憋屈。",
+    blind: "主见和专断只有一线之隔。欣赏他的决断力，不等于要把自己的判断权拱手让人。",
+    advice: "保留你自己的底线和发声权。真正强大的伴侣会尊重你的独立，而不是把你变成他的附属品。",
+    counterT: "天克：优柔寡断派", counterD: "问什么都随便、都可以、你定吧的人，会让你觉得毫无劲头，甚至有点烦躁。"
+  },
+  {
+    id: "p08", name: "极致反差沦陷型", badge: "多面张力", accent: "#FF3852",
+    vec: { R: 3, M: 2, A: 1, E: 1, C: 1, S: 0, D: 0, K: 0 },
+    verdict: "你迷恋的从来不是单一标签，而是“他居然还有这一面”的剧烈反差。",
+    chips: ["冷脸突然笑", "散漫但靠谱", "嘴硬心软"],
+    dialogue: [
+      { speaker: "你", text: "我喜欢真实的人，表里如一最重要。" },
+      { speaker: "闺蜜", text: "那你上次为什么盯着那个平时酷得像冰块、结果逗猫时傻笑的男生看了半天？" },
+      { speaker: "你", text: "这种反差感太戳人了好吗！整个人一下就立体起来了！" },
+      { speaker: "闺蜜", text: "你哪是看重真实，你分明是喜欢看别人“人设崩塌”的瞬间。" }
+    ],
+    posterPunch: "嘴上夸表里如一，其实最爱看高冷人设瞬间破功。",
+    portrait: "平面化的人设对你没有杀伤力，真正让你上头的，是那种表面一套、私下另一套却毫不违和的立体感——比如平时酷到不行，私下却有点憨。",
+    defense: "你对单调和可预测有很强的抗拒，反差感能瞬间打破你的心理预期，让你产生强烈的探索欲。",
+    s1t: "打破刻板印象的第一秒", s1d: "你原本以为他是某种类型，结果他突然露出了完全不同的另一面，这种出乎意料让你瞬间记住他。",
+    s2t: "多重切面带来的持续上头", s2d: "你像拆拼图一样一点点拼出他的不同侧面，每一次看到新的一面，都会觉得他又多了一分吸引力。",
+    s3t: "反差过载后的认知错位", s3d: "如果他的两面性差距太大，或者你把想象中的反差强加在他身上，一旦落差失控，你就会陷入怀疑。",
+    blind: "反差感是调味料，不是主食。看清他不同面背后的真实动机，才不会被表象晃花眼。",
+    advice: "多观察一阵子，看他的反差是真实性格的自然流露，还是刻意营造的吸睛人设。",
+    counterT: "天克：表里如一平淡派", counterD: "从头到尾一个调调、毫无意外可言的人，虽然安全，但很难激起你强烈的探究欲。"
+  },
+  {
+    id: "p09", name: "直球明牌型", badge: "坦荡直给", accent: "#FF3852",
+    vec: { E: 3, D: 3, K: 1, S: 0, C: 1, R: 0, A: 0, M: 0 },
+    verdict: "绕弯子的猜心游戏让你犯困，敢直接奔赴你的人最容易击穿你。",
+    chips: ["敢说喜欢", "主动奔赴", "不玩套路"],
+    dialogue: [
+      { speaker: "你", text: "我挺理智的，不会因为别人说几句好听的就乱了阵脚。" },
+      { speaker: "闺蜜", text: "那昨天有人直接发句“这会儿特别想见你”，你怎么十分钟就把口红补好了？" },
+      { speaker: "你", text: "人家坦荡啊！总比那些藏着掖着让人猜半天的强！" },
+      { speaker: "闺蜜", text: "坦荡是坦荡，就是不知道他这句话是群发的第几条，你倒是跑得挺快。" }
+    ],
+    posterPunch: "一句直球还没落地，你的口红已经补好、出门路线都规划完了。",
+    portrait: "你讨厌那些遮遮掩掩、试探半天又不肯负责的暧昧。遇到那种喜欢就直说、想见就行动、把心意摆在台面上的人，你反而更容易动心。",
+    defense: "你其实很怕消耗和猜忌，直球式的坦荡能帮你省去大量内耗，让你觉得对方足够真诚、足够有担当。",
+    s1t: "不绕弯子的开场白", s1d: "没有拐弯抹角的试探，对方直接表达好感或邀约，这种干脆利落的态度让你眼前一亮。",
+    s2t: "行动同步带来的心动加速", s2d: "不只是嘴上说说，而是真的愿意为你腾出时间、付诸行动，这种坦荡的诚意会让你迅速升温。",
+    s3t: "冲得太快，忘了看节奏合不合", s3d: "直球来得猛烈，有时会让你来不及思考就跟上节奏，等冷静下来才发现彼此其实还没那么了解。",
+    blind: "直球很爽，但热情需要时间沉淀。冲得快的人，有时冷却得也快。",
+    advice: "接住他的坦荡，但别急着交出全部底牌。给彼此一点时间，看这份热情能不能经得起平淡期。",
+    counterT: "天克：慢热试探派", counterD: "什么都要等半天、话留三分、永远在观望的人，会让你觉得进度条卡住了，耐心很快耗尽。"
+  },
+  {
+    id: "p10", name: "低语深情型", badge: "静默精准", accent: "#2554FF",
+    vec: { M: 3, C: 2, S: 2, K: 1, R: 0, A: 0, E: 0, D: 0 },
+    verdict: "话少但句句落在点子上的人，比整天甜言蜜语的人更让你沦陷。",
+    chips: ["话少但准", "安静陪伴", "不喧哗"],
+    dialogue: [
+      { speaker: "你", text: "我不太喜欢那种在人群里特别爱表现、叽叽喳喳的人。" },
+      { speaker: "闺蜜", text: "看出来了，你盯上那个全程不说话、只在最后补了一句“其实挺有意思的”的男生了。" },
+      { speaker: "你", text: "他那句话真的说到点子上了，不多一句废话，特别有分量。" },
+      { speaker: "闺蜜", text: "说不定人家只是刚走神回过神，随便接了一句，你当成金句刻石碑上了。" }
+    ],
+    posterPunch: "话少的人随便补一句，你就觉得这是全宇宙最精准的洞察。",
+    portrait: "热闹场子里最吵的人往往不是你的菜，反而是那个不怎么出声、却在关键时刻一语道破你心思的人，最容易让你记住。",
+    defense: "你对喧嚣和浮夸的表达有一定警惕，低调克制的态度反而让你觉得有分量、可信度更高。",
+    s1t: "安静里的存在感", s1d: "他不抢话、不刷存在感，但只要开口就能说到点子上，这种沉淀感让你觉得很有吸引力。",
+    s2t: "不动声色的偏爱", s2d: "他不会高调宣扬对你好，却总在你需要的时候默默递上东西或留出位置，这种低调的偏爱最戳你。",
+    s3t: "过度解读沉默的含义", s3d: "因为平时话少，一旦他沉默的时间变长，你就会忍不住猜测是不是出了什么事，容易自己吓自己。",
+    blind: "安静不代表深情，有时候只是性格内向或懒得解释。别把沉默当成密码去过度破译。",
+    advice: "多创造一点直接沟通的机会，别只靠眼神和猜测去揣测他的想法。",
+    counterT: "天克：高调张扬派", counterD: "恨不得把每天发生的事都广而告之、情绪外放夸张的人，容易让你觉得太吵、太满。"
+  },
+  {
+    id: "p11", name: "细节照顾型", badge: "生活暖流", accent: "#00A878",
+    vec: { C: 3, S: 2, A: 1, E: 1, K: 0, R: 0, M: 0, D: 0 },
+    verdict: "宏大的誓言你听听就过，生活里那些微小的照顾才是你的致命软肋。",
+    chips: ["照顾生活", "记得喜好", "体贴入微"],
+    dialogue: [
+      { speaker: "你", text: "什么浪漫惊喜对我不顶用，我这个人挺务实的。" },
+      { speaker: "闺蜜", text: "务实到人家随手帮你拧开一瓶水、顺手把冰饮换成常温，你就感动得像过了情人节？" },
+      { speaker: "你", text: "这种小事最能看出一个人有没有心啊！" },
+      { speaker: "闺蜜", text: "有心是有心，就是不知道他给前面几个女生拧水的时候，是不是也这么顺手。" }
+    ],
+    posterPunch: "一瓶常温水就能让你缴械投降，生活细节控的防线薄如蝉翼。",
+    portrait: "你很容易被生活化的体贴打动：天冷时多提一句、吃东西时顺手照顾你的口味、忙完还记得问你累不累。这些小动作最能戳中你的心。",
+    defense: "你习惯照顾别人，所以当有人反过来细心照顾你时，你会觉得被疼惜，防线也会随之松动。",
+    s1t: "生活细节里的温柔", s1d: "不是惊天动地的浪漫，而是微小的照顾让你觉得这个人很细心，好感悄然滋长。",
+    s2t: "习惯成自然的心动", s2d: "当这种照顾变成一种日常习惯，你会发现自己越来越依赖这种被照顾的感觉，很难再回到从前。",
+    s3t: "把“顺手体贴”当成“唯一偏爱”", s3d: "细心的人往往对身边人都不错，如果只靠细节判断感情，很容易产生自我感动。",
+    blind: "体贴是一种能力，也是一种习惯。看清他对你和对他人的边界差异，才能避免误判。",
+    advice: "享受被照顾的温暖，同时也要看清他是否愿意为你承担更重要的责任和承诺。",
+    counterT: "天克：粗枝大叶派", counterD: "连你刚喝完水、刚喊冷都毫无察觉的人，会让你觉得在感情里像个孤军奋战的独行侠。"
+  },
+  {
+    id: "p12", name: "清醒上进型", badge: "同频进阶", accent: "#2554FF",
+    vec: { K: 2, S: 2, D: 2, A: 1, E: 1, M: 0, R: 0, C: 0 },
+    verdict: "有目标、有野心、眼睛里有光的人，最能激起你的欣赏与靠近。",
+    chips: ["有目标感", "清醒自律", "一起变好"],
+    dialogue: [
+      { speaker: "你", text: "我喜欢那种对自己有规划、有冲劲的人，跟上进的人在一起自己也会变好。" },
+      { speaker: "闺蜜", text: "听起来像在写年终总结。结果人家周末还在改方案，你在这边对着他的工位背影发呆？" },
+      { speaker: "你", text: "认真搞事业的人真的很有魅力好不好！比天天躺平抱怨的强一百倍！" },
+      { speaker: "闺蜜", text: "魅力是挺有魅力，就是他忙起来的时候，连给你发个“在忙”都觉得浪费时间，你可别委屈。" }
+    ],
+    posterPunch: "爱上卷王的代价，就是连等一句晚安都要排在项目进度后面。",
+    portrait: "你喜欢那种对自己的生活和未来有清晰方向的人。他们不一定完美，但那种往前走、不甘平庸的生命力，会让你觉得很有劲头。",
+    defense: "你讨厌停滞和摆烂，看到有行动力和目标感的人，你会觉得对方有底气、有成长空间。",
+    s1t: "被他的专注与野心吸引", s1d: "看到他认真投入某件事、对未来有自己的规划时，你会觉得这种状态非常迷人。",
+    s2t: "并肩向前的共振感", s2d: "聊起想法和规划时你们能碰撞出火花，你会觉得和这个人在一起，自己也变得更清醒、更有动力。",
+    s3t: "把忙碌当成冷落，心里委屈", s3d: "有目标感的人往往也很忙，当他阶段性投入工作或项目时，你容易因为陪伴变少而产生失落。",
+    blind: "上进心很加分，但如果只顾着向前冲而忽略身边人的感受，关系也会失衡。",
+    advice: "支持他的追求，也明确表达你的陪伴需求。好的关系是彼此成就，而不是单向追赶。",
+    counterT: "天克：得过且过摆烂派", counterD: "没有方向、抱怨多但行动力为零的人，很难让你产生长久的心动和崇拜。"
+  },
+  {
+    id: "p13", name: "逗趣拉扯型", badge: "轻盈欢喜", accent: "#FF3852",
+    vec: { E: 2, R: 3, D: 1, A: 1, M: 0, S: 0, C: 1, K: 0 },
+    verdict: "一本正经的说教让你想逃，只有能把你逗笑、又敢跟你拌嘴的人能留住你。",
+    chips: ["爱逗你玩", "拌嘴有分寸", "轻松自在"],
+    dialogue: [
+      { speaker: "你", text: "我这个人其实挺正经的，不会跟谁天天打情骂俏。" },
+      { speaker: "闺蜜", text: "正经？那昨天是谁跟人家拌嘴拌了整整一顿饭，还笑得像个傻白甜？" },
+      { speaker: "你", text: "那是正常交流！他嘴贫归嘴贫，每次都能把我逗笑，气氛特别轻松！" },
+      { speaker: "闺蜜", text: "小心哪天他拿真心话当玩笑话试探你，你还傻呵呵地跟着接茬。" }
+    ],
+    posterPunch: "嘴上说自己很正经，拌嘴一上头笑得比谁都欢。",
+    portrait: "你喜欢轻松、带点俏皮的互动氛围。那种既能跟你开玩笑、又知道什么时候该收住分寸的人，最能让你卸下紧绷的神经。",
+    defense: "你怕沉重和压抑，幽默和轻盈的互动能帮你缓解焦虑，让你在不知不觉中放松戒备。",
+    s1t: "一秒破冰的俏皮互动", s1d: "原本有点拘谨的气氛，因为对方一句带点调侃的话瞬间变得轻松，你忍不住跟着笑出声。",
+    s2t: "拌嘴里的暧昧升温", s2d: "你们一来一往地斗嘴、互相拆台，看似在闹，实则每句话都带着试探和默契。",
+    s3t: "玩笑太多，分不清哪句是真", s3d: "习惯用玩笑说话的人，有时连认真表白都像在开玩笑，让你分不清哪句是真、哪句是假。",
+    blind: "会逗你开心不代表能陪你扛事。轻松好玩是起点，但遇到现实考验时还得看担当。",
+    advice: "在开心互动的同时，也试着看他在严肃时刻的表现，别只停留在表面的玩笑里。",
+    counterT: "天克：死板严肃派", counterD: "句句上纲上线、开个玩笑都要被纠正半天的人，会让你觉得喘不过气。"
+  },
+  {
+    id: "p14", name: "清醒边界感型", badge: "克制独立", accent: "#2554FF",
+    vec: { M: 2, K: 2, A: 2, S: 1, R: 0, E: 0, C: 0, D: 1 },
+    verdict: "不黏糊、不越界、有自己独立世界的人，反而让你更想走近。",
+    chips: ["边界清晰", "不盲目黏人", "独立清醒"],
+    dialogue: [
+      { speaker: "你", text: "谈恋爱也得有各自的空间，天天粘在一起我会窒息。" },
+      { speaker: "闺蜜", text: "这话你说得挺溜，结果人家两天没找你，你又来问我“他是不是对我有意见”？" },
+      { speaker: "你", text: "我只是好奇一下，他有自己的节奏挺好的，不缠人。" },
+      { speaker: "闺蜜", text: "你既怕被黏死，又怕被冷落，这边界感划得比国境线还微妙。" }
+    ],
+    posterPunch: "要空间又要存在感，边界感划得比谁都讲究，却最容易自己先犯嘀咕。",
+    portrait: "你对过度黏人、没有自我空间的人容易产生压力。反而是那种有分寸、有边界、不会把整颗心都挂在嘴边的人，让你觉得高级又安全。",
+    defense: "你同样重视个人空间和独立性，边界感清晰的人不会让你觉得被窒息，反而让你觉得尊重。",
+    s1t: "恰到好处的分寸感", s1d: "相处起来既不疏离得像陌生人，也不会贴得让人喘不过气，这种舒服的距离感很对你的胃口。",
+    s2t: "克制里的互相吸引", s2d: "因为各自都有自己的生活节奏，每一次靠近都显得格外珍贵，少了消耗，多了期待。",
+    s3t: "边界太硬，变成礼貌疏离", s3d: "如果双方都过于克制、不肯主动迈出一步，关系很容易停留在礼貌又客气的边缘。",
+    blind: "边界感是保护伞，但太厚也会挡住真正的亲密。适当的敞开才是靠近的开始。",
+    advice: "在保持独立的同时，试着在关键时刻多给一点温度和回应，别让客气变成距离。",
+    counterT: "天克：查岗黏糊派", counterD: "消息不回就连环夺命连环扣、恨不得知道你每分钟在干嘛的人，会让你迅速想逃。"
+  },
+  {
+    id: "p15", name: "护短偏爱型", badge: "偏心护短", accent: "#FF3852",
+    vec: { C: 2, K: 2, R: 2, S: 1, E: 1, M: 0, A: 0, D: 0 },
+    verdict: "讲道理的人很多，但遇到事第一时间站你这边的人，才是你的致命诱惑。",
+    chips: ["第一时间护你", "偏心明显", "有担当"],
+    dialogue: [
+      { speaker: "你", text: "我不是个无理取闹的人，对错我还是分得清的。" },
+      { speaker: "闺蜜", text: "分得清？那上次明明是你迟到在先，人家一句“没事，我也是刚到”，你怎么一副被宠坏的样子？" },
+      { speaker: "你", text: "他那是在维护我啊！外人面前不拆台，这叫担当！" },
+      { speaker: "闺蜜", text: "担当个头，人家只是刚好也迟到了，顺手把锅圆得漂亮罢了。" }
+    ],
+    posterPunch: "明明是自己迟到在先，人家顺手圆个场你就当成了偏心护短。",
+    portrait: "你不需要别人永远顺着你的错，但你很看重在外界有风吹草动时，身边那个人是不是愿意站在你这边、帮你挡一挡。",
+    defense: "你平时可能习惯自己承受委屈，一旦有人明目张胆地护着你，那种被偏爱的感觉会让你瞬间破防。",
+    s1t: "关键时刻的站队", s1d: "当你遇到尴尬或被误解时，他没有袖手旁观，而是直接站出来替你说话或解围。",
+    s2t: "毫无掩饰的偏心", s2d: "他把偏爱写在行动里，让你清楚地感受到你是特别的，这种确定感让你迅速沦陷。",
+    s3t: "盲目护短带来的是非混淆", s3d: "如果对方不分青红皂白地护着你，有时反而会让你忽略自己需要反思的地方。",
+    blind: "护短很暖，但真正好的偏爱是事后也会和你一起复盘，而不是一味盲从。",
+    advice: "珍惜这份护短的心意，同时也保持清醒的自我觉察，让关系走得更稳更长久。",
+    counterT: "天克：明哲保身派", counterD: "一有风吹草动就先撇清关系、事不关己高高挂起的人，会让你觉得心凉半截。"
+  },
+  {
+    id: "p16", name: "精神共鸣型", badge: "同频深度", accent: "#6D28D9",
+    vec: { M: 2, C: 2, E: 2, A: 1, R: 0, S: 0, D: 0, K: 1 },
+    verdict: "浅层的寒暄你应付得来，但能和你聊到深夜、触及内心的人才能拿捏你。",
+    chips: ["聊得深", "懂隐秘情绪", "思想同频"],
+    dialogue: [
+      { speaker: "你", text: "现在找个能深聊的人太难了，大部分人都在聊表面。" },
+      { speaker: "闺蜜", text: "哟，你又跟谁聊到凌晨两点，探讨宇宙尽头和人生意义了？" },
+      { speaker: "你", text: "真的特别通透！很多我憋在心里的念头，他一下就接住了！" },
+      { speaker: "闺蜜", text: "凌晨两点聊人生，第二天早上八点醒来，发现连早饭钱都还没着落，浪漫吧？" }
+    ],
+    posterPunch: "深夜聊尽头和人生很上头，白天回到柴米油盐里才想起现实。",
+    portrait: "你内心其实有很多深层的想法和敏感的触角，普通社交很难满足你。遇到能和你聊透某件事、甚至替你说出心里话的人，你会觉得格外难得。",
+    defense: "你不轻易和人交心，一旦出现精神同频的人，你会觉得找到了同类，忍不住想深入交流。",
+    s1t: "话题迅速深入的惊喜", s1d: "不用寒暄太久，你们就能聊到对生活、人性或未来的看法，那种畅快感很少有。",
+    s2t: "灵魂撞击般的默契", s2d: "很多你以为只有自己才懂的念头，对方居然也有类似的体会，这种共鸣让你瞬间上头。",
+    s3t: "聊得太深，忘了看日常柴米", s3d: "精神契合让人着迷，但现实生活还需要具体的相处和责任承担，光靠聊天撑不起全部。",
+    blind: "聊得来是很好的开始，但能不能一起过好平淡的日子，还需要时间检验。",
+    advice: "把深夜的深聊带回白天的生活里，看看你们在现实琐事中是不是一样合拍。",
+    counterT: "天克：浅尝辄止派", counterD: "聊什么都停留在表面、一聊深一点就转移话题的人，会让你觉得隔着一层毛玻璃。"
+  },
+  {
+    id: "p17", name: "通透清醒型", badge: "清醒智性", accent: "#2554FF",
+    vec: { K: 2, M: 2, S: 2, E: 1, A: 1, R: 0, C: 0, D: 0 },
+    verdict: "不情绪化、能看清本质又愿意陪你理顺乱麻的人，最能让你折服。",
+    chips: ["看事通透", "不内耗", "给得出建议"],
+    dialogue: [
+      { speaker: "你", text: "我挺清醒的，不会被情绪带着跑。" },
+      { speaker: "闺蜜", text: "清醒？那你前几天纠结得吃不下饭，怎么人家两句话就把你点醒了？" },
+      { speaker: "你", text: "因为他看问题确实准啊！一针见血，省了我多少内耗！" },
+      { speaker: "闺蜜", text: "准是挺准，就是以后你发牢骚，他怕不是要给你开个付费咨询账单。" }
+    ],
+    posterPunch: "自己绕进死胡同转不出来，一遇上嘴替式清醒大脑就彻底折服。",
+    portrait: "你容易在情绪里打转或陷入纠结，所以遇到那种头脑清醒、说话一针见血、还能帮你把乱麻理顺的人，你会觉得特别佩服。",
+    defense: "你欣赏理性和通透，因为那能帮你止损、帮你跳出情绪死胡同，让你觉得跟他在一起很清醒。",
+    s1t: "一语点醒梦中人", s1d: "你纠结了半天的事，他几句话就点出核心，让你豁然开朗，瞬间对他刮目相看。",
+    s2t: "不被情绪裹挟的稳健", s2d: "面对波动和压力，他始终保持清醒和冷静，这种定力让你觉得很有安全感。",
+    s3t: "太理性了，有时缺一点温度", s3d: "如果对方太过冷静理智，有时会显得缺乏温度，让你觉得少了点人情味。",
+    blind: "清醒很可贵，但感情不是做题，有时候需要的不是标准答案，而是温暖的陪伴。",
+    advice: "借他的清醒看清局势，但也别忘了感受彼此的温度，理性和感性平衡才最舒服。",
+    counterT: "天克：情绪炸弹派", counterD: "一点小事就情绪失控、歇斯底里的人，会让你觉得消耗巨大，只想赶紧抽身。"
+  },
+  {
+    id: "p18", name: "灵气跳脱型", badge: "灵感火花", accent: "#6D28D9",
+    vec: { D: 2, R: 2, E: 2, A: 1, M: 1, S: 0, C: 0, K: 0 },
+    verdict: "脑洞大、点子多、总能给你带来意想不到惊喜的人，最容易勾走你的注意力。",
+    chips: ["脑洞清奇", "点子多", "自带灵气"],
+    dialogue: [
+      { speaker: "你", text: "我挺喜欢有灵气的人，脑子转得快，不会死气沉沉。" },
+      { speaker: "闺蜜", text: "灵气？人家昨天把路边野草编成戒指递给你，你怎么乐得跟捡了钻戒似的？" },
+      { speaker: "你", text: "这叫浪漫创意好不好！谁会想到用草编啊！" },
+      { speaker: "闺蜜", text: "三分钟热度罢了，明天他要是把你的外卖顺手当成实验材料，看你还笑不笑得出来。" }
+    ],
+    posterPunch: "根野草都能被你看出高级浪漫，灵气滤镜开得比美颜还狠。",
+    portrait: "你喜欢有灵气、不刻板的人。他们看问题的角度常常出人意料，哪怕是一句随口的吐槽，都能让你觉得有趣又鲜活。",
+    defense: "你讨厌死气沉沉的常规，灵气和创意能给生活注入新鲜空气，让你忍不住想跟着他的节奏玩一玩。",
+    s1t: "让人眼前一亮的怪点子", s1d: "他提出了一个你没想过的玩法或观点，瞬间打破沉闷，让你觉得这个人很有意思。",
+    s2t: "源源不断的新鲜火花", s2d: "和他相处总有新的笑点和灵感，你觉得自己也变得更有创造力和活力。",
+    s3t: "灵气够了，定力跟不上", s3d: "跳脱的人往往容易三分钟热度，一旦遇到需要长期坚持的事情，可能会显得不够稳。",
+    blind: "有趣能带来心动，但长久陪伴需要靠谱的延续性。别把一时的火花当成永久的火焰。",
+    advice: "尽情享受这份灵气带来的快乐，同时看他在关键时刻有没有足够的耐心和责任感。",
+    counterT: "天克：刻板教条派", counterD: "凡事非黑即白、没有一点想象力和变通的人，会让你觉得枯燥得像在背说明书。"
+  }
+];
+
+const BANK_54 = [
+  { id: "b01", type: "scenario", scene: "朋友组局", prompt: "朋友组局，一个人全程没怎么说话。你最先注意到他什么？", options: [
+    { t: "他一开口，全场安静了两秒。", s: { M: 3, K: 2 }, tag: "开口定场" },
+    { t: "他默默把每个人杯子都续上了。", s: { C: 3, S: 2 }, tag: "默默照顾" },
+    { t: "他穿得不像来聚会的，像来拍杂志的。", s: { A: 3, E: 2 }, tag: "穿得像拍杂志" },
+    { t: "他第一个把冷场救活了。", s: { D: 3, E: 2 }, tag: "第一个救冷场" }
+  ]},
+  { id: "b02", type: "scenario", scene: "聊天窗口", prompt: "他回消息很慢，但每条都写得很长。你心里怎么想？", options: [
+    { t: "慢就慢吧，写得认真就行。", s: { S: 3, C: 2 }, tag: "认真就行" },
+    { t: "他到底在忙什么，有点想知道。", s: { M: 3, D: 2 }, tag: "想知道在忙什么" },
+    { t: "我偏要发个更有意思的把他钓出来。", s: { E: 3, D: 2 }, tag: "偏要钓他出来" },
+    { t: "超过两小时不回，我就开始下头。", s: { K: 3, S: 1 }, tag: "两小时就下头" }
+  ]},
+  { id: "b03", type: "scenario", scene: "第一次约会", prompt: "第一次约会，他做了哪件事让你心里咯噔一下？", options: [
+    { t: "餐厅是他提前一周订好的。", s: { S: 3, K: 2 }, tag: "提前一周订好" },
+    { t: "吃完突然说走，带你去个地方。", s: { D: 3, M: 2 }, tag: "突然带你去个地方" },
+    { t: "你随口提过一次的店，他记住了。", s: { C: 3, A: 1 }, tag: "记住随口提的" },
+    { t: "他直接说我今天有点紧张。", s: { E: 3, R: 2 }, tag: "直接说紧张" }
+  ]},
+  { id: "b04", type: "scenario", scene: "朋友圈", prompt: "刷到他朋友圈，什么让你停下来多看了两眼？", options: [
+    { t: "照片不多，但每张都像精心挑过。", s: { A: 3, M: 2 }, tag: "每张都精心挑过" },
+    { t: "他偶尔发一句很丧的大实话。", s: { C: 3, E: 2 }, tag: "很丧的大实话" },
+    { t: "内容跳得离谱，猜不到下一条。", s: { D: 3, R: 2 }, tag: "猜不到下一条" },
+    { t: "他连续几年记录同一件小事。", s: { S: 3, C: 2 }, tag: "连续几年记同一件事" }
+  ]},
+  { id: "b05", type: "scenario", scene: "吵完架", prompt: "吵完架，他哪种反应最让你消气？", options: [
+    { t: "先把话说清楚，谁对谁错讲明白。", s: { K: 3, S: 2 }, tag: "先讲明白对错" },
+    { t: "先哄你，但事后该改的还真改了。", s: { C: 3, E: 2 }, tag: "哄完还真改" },
+    { t: "沉默半天，然后很认真地道歉。", s: { M: 2, S: 2, C: 2 }, tag: "沉默后认真道歉" },
+    { t: "一句烂笑话把气氛搅散。", s: { E: 3, R: 2 }, tag: "烂笑话搅散气氛" }
+  ]},
+  { id: "b06", type: "scenario", scene: "一群人的局", prompt: "一群人的局里，你的视线会不自觉跟着谁？", options: [
+    { t: "那个不怎么说话、但一开口就定调的人。", s: { K: 3, M: 2 }, tag: "一开口就定调" },
+    { t: "那个让所有人都舒服的人。", s: { C: 3, S: 2 }, tag: "让所有人舒服" },
+    { t: "那个突然说要不换个玩法的人。", s: { D: 3, E: 2 }, tag: "突然换玩法" },
+    { t: "那个往那一站就很有型的人。", s: { A: 3, R: 1 }, tag: "一站就很有型" }
+  ]},
+  { id: "b07", type: "scenario", scene: "暧昧期", prompt: "暧昧期，哪个信号最让你开始脑补？", options: [
+    { t: "他对别人都正常，只对你有点不一样。", s: { R: 3, M: 2 }, tag: "只对你不一样" },
+    { t: "他记得你上周随口说的一句话。", s: { C: 3, S: 2 }, tag: "记得上周的话" },
+    { t: "他突然很直接地说我想见你。", s: { E: 3, D: 2 }, tag: "突然说想见你" },
+    { t: "他忽冷忽热，你猜不透。", s: { M: 3, K: 1 }, tag: "忽冷忽热猜不透" }
+  ]},
+  { id: "b08", type: "scenario", scene: "处理麻烦事", prompt: "看他处理一件麻烦事，你最欣赏哪一点？", options: [
+    { t: "不慌，先稳住。", s: { S: 3, K: 2 }, tag: "不慌先稳住" },
+    { t: "一眼看出问题在哪。", s: { K: 3, M: 2 }, tag: "一眼看出问题" },
+    { t: "自己忙还顾着旁边人的情绪。", s: { C: 3, E: 2 }, tag: "忙还顾别人情绪" },
+    { t: "直接推翻重来，换个大胆的方案。", s: { D: 3, R: 2 }, tag: "推翻重来换方案" }
+  ]},
+  { id: "b09", type: "scenario", scene: "细节", prompt: "一个人身上什么细节最戳你？", options: [
+    { t: "穿得干净，颜色不超过三种。", s: { A: 3, S: 1 }, tag: "干净不超三色" },
+    { t: "全身素，但有一个很跳的点。", s: { A: 2, R: 3 }, tag: "素里一个跳点" },
+    { t: "走过带起来的气味很好闻。", s: { M: 3, A: 2 }, tag: "气味很好闻" },
+    { t: "穿得很随便，但就是好看。", s: { D: 2, S: 2, E: 1 }, tag: "随便但好看" }
+  ]},
+  { id: "b10", type: "scenario", scene: "深夜聊天", prompt: "深夜聊天，他哪句话最让你上头？", options: [
+    { t: "他突然讲起自己很怂的一面。", s: { C: 3, E: 2 }, tag: "讲自己很怂" },
+    { t: "他抛出一个你从没听过的怪想法。", s: { M: 3, D: 2 }, tag: "没听过的怪想法" },
+    { t: "他直接说我挺喜欢你的。", s: { E: 3, D: 2 }, tag: "直接说喜欢你" },
+    { t: "他不急，等你说完。", s: { S: 3, C: 2 }, tag: "不急等你说完" }
+  ]},
+  { id: "b11", type: "scenario", scene: "一起出去玩", prompt: "一起出去玩，他什么表现最加分？", options: [
+    { t: "行程清楚，但随时能改。", s: { S: 3, K: 2 }, tag: "清楚但能改" },
+    { t: "临时改路线，一点不慌。", s: { D: 3, S: 1 }, tag: "临时改路线不慌" },
+    { t: "你累了，他先发现。", s: { C: 3, S: 2 }, tag: "你累了他先发现" },
+    { t: "拍照和取景很在线。", s: { A: 3, E: 2 }, tag: "拍照取景在线" }
+  ]},
+  { id: "b12", type: "scenario", scene: "反差", prompt: "哪种反差你最扛不住？", options: [
+    { t: "平时很冷，熟了之后很黏。", s: { R: 3, M: 2 }, tag: "冷变黏" },
+    { t: "看着散漫，做事特别靠谱。", s: { R: 3, S: 2 }, tag: "散漫但靠谱" },
+    { t: "嘴上很会，私下其实很闷。", s: { R: 3, E: 2 }, tag: "会聊但私下闷" },
+    { t: "一直很软，关键时刻很硬。", s: { R: 3, C: 2 }, tag: "软但关键硬" }
+  ]},
+  { id: "b13", type: "scenario", scene: "被误解", prompt: "被误解的时候，你希望他怎么做？", options: [
+    { t: "先站你这边，再慢慢问。", s: { C: 3, S: 2 }, tag: "先站你这边" },
+    { t: "直接把话摊开说清楚。", s: { E: 3, K: 2 }, tag: "把话摊开说清" },
+    { t: "给你空间，不追着问。", s: { M: 2, S: 2, C: 1 }, tag: "给空间不追问" },
+    { t: "不解释，直接用行动证明。", s: { S: 3, K: 2 }, tag: "用行动证明" }
+  ]},
+  { id: "b14", type: "scenario", scene: "礼物", prompt: "什么样的礼物最让你心动？", options: [
+    { t: "不贵，但是你随口提过的东西。", s: { C: 3, A: 1 }, tag: "随口提过被记住" },
+    { t: "很有设计感，一看就是他挑的。", s: { A: 3, E: 2 }, tag: "一看就是他挑的" },
+    { t: "带点疯，比如突然拉你出城。", s: { D: 3, M: 2 }, tag: "突然拉你出城" },
+    { t: "很实用，说明他真想过你的日子。", s: { S: 3, K: 2 }, tag: "想过你的日子" }
+  ]},
+  { id: "b15", type: "scenario", scene: "吃醋", prompt: "你吃醋的时候，一般会？", options: [
+    { t: "先憋着，观察。", s: { M: 3, K: 2 }, tag: "先憋着观察" },
+    { t: "用玩笑试探一下。", s: { E: 3, R: 1 }, tag: "用玩笑试探" },
+    { t: "直接问，不内耗。", s: { D: 3, E: 2 }, tag: "直接问不内耗" },
+    { t: "突然对他更好。", s: { C: 3, S: 1 }, tag: "突然对他更好" }
+  ]},
+  { id: "b16", type: "scenario", scene: "长期关系", prompt: "想到长期关系，你最看重什么？", options: [
+    { t: "情绪稳定，遇事能一起扛。", s: { S: 3, K: 2 }, tag: "稳定能一起扛" },
+    { t: "一直有新鲜感，不闷。", s: { D: 3, M: 2 }, tag: "一直有新鲜感" },
+    { t: "能懂你那些说不清的感受。", s: { C: 3, E: 2 }, tag: "懂你说不清的" },
+    { t: "两个人都在变好，也都好看。", s: { A: 3, E: 2 }, tag: "都在变好也都好看" }
+  ]},
+  { id: "b17", type: "scenario", scene: "第一次真吵", prompt: "第一次真吵，他哪句话最让你软下来？", options: [
+    { t: "先别争输赢，把话说开。", s: { S: 3, K: 2 }, tag: "先别争输赢" },
+    { t: "我刚才其实有点怕失去你。", s: { C: 3, E: 2 }, tag: "怕失去你" },
+    { t: "行，这次听你的。", s: { K: 2, S: 2, C: 1 }, tag: "这次听你的" },
+    { t: "走，出去转一圈再吵。", s: { D: 3, R: 1 }, tag: "出去转一圈再吵" }
+  ]},
+  { id: "b18", type: "scenario", scene: "确认瞬间", prompt: "哪个瞬间让你确认就是他了？", options: [
+    { t: "你最狼狈的时候，他没躲。", s: { C: 3, S: 2 }, tag: "狼狈时他没躲" },
+    { t: "他认真做一件小事的样子。", s: { S: 3, A: 2 }, tag: "认真做小事" },
+    { t: "他一句话说中你。", s: { M: 3, K: 2 }, tag: "一句话说中你" },
+    { t: "他拉着你去做没做过的事。", s: { D: 3, E: 2 }, tag: "拉你做没做过的事" }
+  ]},
+  { id: "b19", type: "scale", scene: "难猜程度", prompt: "他越难猜，我越上头。", options: [
+    { t: "完全符合", s: { M: 3, K: 1 }, tag: "越难猜越上头" },
+    { t: "符合", s: { M: 2 }, tag: "有点难猜更好" },
+    { t: "说不清", s: { R: 1 }, tag: "看情况" },
+    { t: "不符合", s: { S: 2, C: 1 }, tag: "喜欢明明白白" },
+    { t: "完全不符合", s: { S: 3, C: 1 }, tag: "讨厌猜来猜去" }
+  ]},
+  { id: "b20", type: "scale", scene: "安心需求", prompt: "比起心跳，我更想要安心。", options: [
+    { t: "完全符合", s: { S: 3, C: 2 }, tag: "安心第一" },
+    { t: "符合", s: { S: 2, C: 1 }, tag: "偏重安心" },
+    { t: "说不清", s: { R: 1 }, tag: "各占一半" },
+    { t: "不符合", s: { D: 2, E: 1 }, tag: "心跳更重要" },
+    { t: "完全不符合", s: { D: 3, M: 1 }, tag: "没心跳不行" }
+  ]},
+  { id: "b21", type: "scale", scene: "直球偏好", prompt: "我很容易被直接说喜欢的人打动。", options: [
+    { t: "完全符合", s: { E: 3, D: 2 }, tag: "极易被直球打动" },
+    { t: "符合", s: { E: 2, D: 1 }, tag: "喜欢直球" },
+    { t: "说不清", s: { C: 1 }, tag: "看是谁说的" },
+    { t: "不符合", s: { M: 2, K: 1 }, tag: "太直白反而退缩" },
+    { t: "完全不符合", s: { M: 3, K: 1 }, tag: "直球容易下头" }
+  ]},
+  { id: "b22", type: "scale", scene: "反差吸引", prompt: "一个人身上有明显反差时，我会更想靠近。", options: [
+    { t: "完全符合", s: { R: 3, M: 2 }, tag: "极度吃反差" },
+    { t: "符合", s: { R: 2, M: 1 }, tag: "容易被反差吸引" },
+    { t: "说不清", s: { A: 1 }, tag: "看反差是什么" },
+    { t: "不符合", s: { S: 2, C: 1 }, tag: "喜欢一致感" },
+    { t: "完全不符合", s: { S: 3 }, tag: "反差太大没安全感" }
+  ]},
+  { id: "b23", type: "scale", scene: "审美权重", prompt: "对方的审美和细节，会明显影响我的好感。", options: [
+    { t: "完全符合", s: { A: 3, E: 2 }, tag: "审美权重极高" },
+    { t: "符合", s: { A: 2, E: 1 }, tag: "看重细节审美" },
+    { t: "说不清", s: { C: 1 }, tag: "差不多就行" },
+    { t: "不符合", s: { S: 2, C: 1 }, tag: "不太看重这个" },
+    { t: "完全不符合", s: { S: 3, C: 1 }, tag: "完全不看重" }
+  ]},
+  { id: "b24", type: "scale", scene: "慕强倾向", prompt: "我更容易被有主见、能控场的人吸引。", options: [
+    { t: "完全符合", s: { K: 3, S: 2 }, tag: "慕强倾向明显" },
+    { t: "符合", s: { K: 2, S: 1 }, tag: "欣赏有主见的人" },
+    { t: "说不清", s: { R: 1 }, tag: "看怎么控场" },
+    { t: "不符合", s: { C: 2, E: 1 }, tag: "喜欢平等商量" },
+    { t: "完全不符合", s: { C: 3, E: 2 }, tag: "反感强势控场" }
+  ]},
+  { id: "b25", type: "attitude", scene: "心动判断", prompt: "你更同意哪句？", options: [
+    { t: "猜不透的人才有意思。", s: { M: 3, R: 2 }, tag: "猜不透有意思" },
+    { t: "安心比心动重要。", s: { S: 3, C: 2 }, tag: "安心更重要" },
+    { t: "喜欢就说，别绕。", s: { E: 3, D: 2 }, tag: "喜欢就说" },
+    { t: "有审美的人自带吸引力。", s: { A: 3, E: 1 }, tag: "审美自带吸引力" }
+  ]},
+  { id: "b26", type: "attitude", scene: "相处画面", prompt: "你更向往哪种画面？", options: [
+    { t: "各干各的，偶尔抬头对上眼。", s: { S: 3, M: 2 }, tag: "偶尔抬头对上眼" },
+    { t: "半夜突然出门吃一家小店。", s: { D: 3, E: 2 }, tag: "半夜突然出门" },
+    { t: "他认真听你讲完一段很长的废话。", s: { C: 3, S: 2 }, tag: "听完很长的废话" },
+    { t: "一起把家布置得很有样子。", s: { A: 3, S: 1 }, tag: "一起布置家" }
+  ]},
+  { id: "b27", type: "attitude", scene: "饭桌选菜", prompt: "饭桌上只剩最后一个菜，他怎么处理最让你顺眼？", options: [
+    { t: "先问你要不要，顺手夹给旁边人。", s: { C: 3, S: 2 }, tag: "先问你再照顾旁人" },
+    { t: "直接说你吃吧，我吃别的。", s: { E: 3, S: 2 }, tag: "干脆让给你" },
+    { t: "笑着说要不咱俩剪刀石头布。", s: { R: 3, D: 1 }, tag: "剪刀石头布" },
+    { t: "自己吃掉还顺手帮你点了个新菜。", s: { K: 3, R: 1 }, tag: "顺手点个新菜" }
+  ]},
+  { id: "b28", type: "attitude", scene: "先注意到谁", prompt: "一群人里，你更容易先注意到谁？", options: [
+    { t: "最安静但最有存在感的人。", s: { M: 3, K: 2 }, tag: "安静但有存在感" },
+    { t: "最会照顾气氛的人。", s: { C: 3, E: 2 }, tag: "最会照顾气氛" },
+    { t: "最敢说不同意见的人。", s: { D: 3, K: 1 }, tag: "敢说不同意见" },
+    { t: "最有个人风格的人。", s: { A: 3, R: 1 }, tag: "最有个人风格" }
+  ]},
+  { id: "b29", type: "attitude", scene: "下头瞬间", prompt: "哪种情况最让你迅速下头？", options: [
+    { t: "对方太黏，完全没有自己的节奏。", s: { M: 2, K: 3 }, tag: "太黏会下头" },
+    { t: "情绪不稳定，遇事就消失。", s: { S: 3, C: 2 }, tag: "不稳定会下头" },
+    { t: "很闷，几乎不表达。", s: { E: 3, D: 1 }, tag: "不表达会下头" },
+    { t: "很敷衍，审美和细节都随便。", s: { A: 3, S: 1 }, tag: "敷衍随便会下头" }
+  ]},
+  { id: "b30", type: "attitude", scene: "只能选一个", prompt: "如果只能选一个，你更想遇到？", options: [
+    { t: "一个让你一直好奇的人。", s: { M: 3, D: 2 }, tag: "一直好奇的人" },
+    { t: "一个让你觉得很安心的人。", s: { S: 3, C: 2 }, tag: "很安心的人" },
+    { t: "一个和你审美同频的人。", s: { A: 3, E: 2 }, tag: "审美同频的人" },
+    { t: "一个敢和你一起冒险的人。", s: { D: 3, R: 2 }, tag: "一起冒险的人" }
+  ]},
+  { id: "b31", type: "scenario", scene: "冷场时刻", prompt: "两个人走在路上突然没话说了，你更喜欢？", options: [
+    { t: "安静走着也不尴尬，各自放空。", s: { S: 3, M: 2 }, tag: "安静不尴尬" },
+    { t: "他随口丢个怪话题把气氛带起来。", s: { E: 3, D: 2 }, tag: "丢个怪话题" },
+    { t: "顺手买杯喝的，自然递过来。", s: { C: 3, A: 1 }, tag: "顺手递喝的" },
+    { t: "突然停下来看路边某个细节。", s: { A: 3, R: 2 }, tag: "停下来看细节" }
+  ]},
+  { id: "b32", type: "scenario", scene: "做决定", prompt: "周末不知道干嘛，他最可能怎么开口？", options: [
+    { t: "已经列好两个方案，看你选哪个。", s: { S: 3, K: 2 }, tag: "列好方案让你选" },
+    { t: "直接说走，去某个没去过的地方。", s: { D: 3, M: 2 }, tag: "直接走去没去过的地方" },
+    { t: "先问你这周累不累，想躺着还是出门。", s: { C: 3, S: 2 }, tag: "先问你累不累" },
+    { t: "发来一家刚挖到的宝藏小店。", s: { A: 3, E: 2 }, tag: "发来宝藏小店" }
+  ]},
+  { id: "b33", type: "scenario", scene: "被夸奖", prompt: "对方夸你，哪一种最让你心里一动？", options: [
+    { t: "夸得很具体，连你没注意的小习惯都点了出来。", s: { C: 3, M: 2 }, tag: "夸得具体又准" },
+    { t: "轻描淡写一句，但眼神很认真。", s: { M: 3, R: 2 }, tag: "轻描淡写但认真" },
+    { t: "直接夸得毫不掩饰，让你耳根发烫。", s: { E: 3, D: 2 }, tag: "直接夸毫不掩饰" },
+    { t: "夸你的审美和眼光很有品味。", s: { A: 3, K: 1 }, tag: "夸你有品味" }
+  ]},
+  { id: "b34", type: "scenario", scene: "分享欲", prompt: "看到一件好笑的事，你第一时间会？", options: [
+    { t: "截个图发过去，看他怎么接。", s: { E: 3, D: 2 }, tag: "截图看他怎么接" },
+    { t: "先憋着，等见面再当面讲。", s: { M: 2, R: 2, S: 1 }, tag: "留着当面讲" },
+    { t: "发过去顺便聊聊最近状态。", s: { C: 3, S: 2 }, tag: "顺便聊近况" },
+    { t: "只发个表情，看他懂不懂。", s: { M: 3, R: 2 }, tag: "只发个表情" }
+  ]},
+  { id: "b35", type: "scenario", scene: "遇到分歧", prompt: "两个人意见不合时，你最反感？", options: [
+    { t: "冷暴力不说话，让人干耗着。", s: { S: 3, E: 2 }, tag: "反感冷暴力" },
+    { t: "死要面子不认错，硬拗到底。", s: { K: 2, C: 2 }, tag: "反感死要面子" },
+    { t: "毫无底线一味顺从，让人觉得敷衍。", s: { K: 3, M: 1 }, tag: "反感敷衍顺从" },
+    { t: "把翻旧账当武器，越扯越远。", s: { S: 3, K: 2 }, tag: "反感翻旧账" }
+  ]},
+  { id: "b36", type: "scenario", scene: "心动余温", prompt: "约会结束回到家，什么会让你回味最久？", options: [
+    { t: "他最后那句没说完的玩笑话。", s: { M: 3, R: 2 }, tag: "没说完的玩笑" },
+    { t: "他送到楼下确认你进门才走。", s: { S: 3, C: 2 }, tag: "确认进门才走" },
+    { t: "你们聊到停不下来的某个话题。", s: { E: 3, D: 2 }, tag: "聊到停不下来" },
+    { t: "那家店灯光、音乐和氛围都刚刚好。", s: { A: 3, M: 1 }, tag: "氛围刚刚好" }
+  ]},
+
+  // 临时附加题（isBonus: true）
+  { id: "x01", type: "scenario", scene: "深夜试探", isBonus: true, prompt: "凌晨一点，对方发来一句还没睡？，你心里第一反应是？", options: [
+    { t: "他也还没睡，是不是在想我？", s: { M: 3, R: 2 }, tag: "深夜脑补" },
+    { t: "这么晚还不睡，作息太乱了吧。", s: { S: 3, C: 1 }, tag: "操心作息" },
+    { t: "顺势回过去一句怎么，想我了？", s: { E: 3, D: 2 }, tag: "顺势撩回去" },
+    { t: "放下手机继续睡，明天再回。", s: { K: 2, S: 2 }, tag: "作息自律" }
+  ]},
+  { id: "x02", type: "scenario", scene: "态度反转", isBonus: true, prompt: "原本对你挺客气的人，突然在群里怼了你一句，你会？", options: [
+    { t: "有点意外，但莫名觉得关系近了一步。", s: { R: 3, M: 2 }, tag: "怼出亲近感" },
+    { t: "当场怼回去，绝不吃亏。", s: { E: 3, K: 2 }, tag: "当场怼回去" },
+    { t: "心里嘀咕一下，观察他是不是心情不好。", s: { C: 3, S: 1 }, tag: "揣测对方状态" },
+    { t: "表面笑笑，私下重新评估这个人。", s: { K: 3, M: 1 }, tag: "暗中评估" }
+  ]},
+  { id: "x03", type: "scenario", scene: "承诺考验", isBonus: true, prompt: "对方说下次带你去，但过了好久都没提，你会？", options: [
+    { t: "嘴上不说，心里已经默默扣分了。", s: { S: 3, K: 2 }, tag: "默默扣分" },
+    { t: "直接问一句下次是哪天？", s: { D: 3, E: 2 }, tag: "直接追问" },
+    { t: "算了，随口说说而已，别太当真。", s: { M: 2, C: 1 }, tag: "不抱过高期待" },
+    { t: "自己约朋友去了，不等他。", s: { K: 2, D: 2 }, tag: "不等直接出发" }
+  ]},
+  { id: "x04", type: "scale", scene: "反差校准", isBonus: true, prompt: "越是看起来不好惹的人，对我露出温柔时我越容易沦陷。", options: [
+    { t: "完全符合", s: { R: 3, M: 2 }, tag: "吃冷面温柔" },
+    { t: "符合", s: { R: 2, K: 1 }, tag: "偏爱反差温柔" },
+    { t: "说不清", s: { C: 1 }, tag: "看具体表现" },
+    { t: "不太符合", s: { S: 2 }, tag: "更喜欢一直温和的" }
+  ]},
+  { id: "x05", type: "scenario", scene: "模糊邀约", isBonus: true, prompt: "对方发来有空吗，没说具体干嘛，你一般？", options: [
+    { t: "先问一句怎么啦，探探风声。", s: { M: 2, K: 1 }, tag: "先探风声" },
+    { t: "直接回有空，有什么安排？", s: { E: 3, D: 1 }, tag: "直接接招" },
+    { t: "看心情，心情好就接，不好就说在忙。", s: { K: 3, R: 1 }, tag: "看心情接招" },
+    { t: "心里嘀咕一下他是不是有事求我。", s: { C: 2, S: 1 }, tag: "先想是不是有事" }
+  ]},
+  { id: "x06", type: "scale", scene: "留白校准", isBonus: true, prompt: "聊天时留一点空白，比把话说满更让我有继续聊的欲望。", options: [
+    { t: "完全符合", s: { M: 3, A: 1 }, tag: "偏爱留白" },
+    { t: "符合", s: { M: 2, R: 1 }, tag: "有点留白更好" },
+    { t: "说不清", s: { E: 1 }, tag: "看聊什么" },
+    { t: "不太符合", s: { E: 2, S: 1 }, tag: "喜欢说清楚" }
+  ]}
+];
+
+const state = { order: [], answers: [], index: 0, result: null };
+const scoreTimers = new WeakMap();
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildSession() {
+  const base = shuffle(BANK_54.filter(q => !q.isBonus)).slice(0, 18);
+  const bonusCount = Math.floor(Math.random() * 5) + 2;
+  const bonus = shuffle(BANK_54.filter(q => q.isBonus)).slice(0, bonusCount);
+
+  const list = base.map(q => ({ ...q }));
+  const slots = [];
+  for (let p = 1; p < list.length; p++) slots.push(p);
+  const picks = shuffle(slots).slice(0, bonus.length).sort((a, b) => a - b);
+  picks.forEach((pos, idx) => {
+    list.splice(pos + idx, 0, { ...bonus[idx] });
+  });
+
+  return list.map(q => ({
+    ...q,
+    options: q.type === "scale" ? q.options : shuffle(q.options)
+  }));
+}
+
+function goScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.body.classList.toggle("is-home", id === "screen-start");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function startTest() {
+  state.order = buildSession();
+  state.answers = new Array(state.order.length).fill(null);
+  state.index = 0;
+  state.result = null;
+
+  goScreen("screen-quiz");
+  renderQ();
+}
+
+function syncBonusVisual() {
+  const q = state.order[state.index];
+  const answered = !!state.answers[state.index];
+  const card = document.getElementById("q-card");
+  card.classList.toggle("bonus-revealed", !!(q && q.isBonus && answered));
+}
+
+function syncMeter() {
+  const bar = document.getElementById("meter-bar");
+  const visible = [];
+  state.order.forEach((q, idx) => {
+    if (!q.isBonus || !!state.answers[idx]) {
+      visible.push({ q, idx });
+    }
+  });
+
+  bar.style.gridTemplateColumns = `repeat(${visible.length}, 1fr)`;
+  bar.innerHTML = "";
+
+  visible.forEach(({ q, idx }) => {
+    const seg = document.createElement("div");
+    const isAns = !!state.answers[idx];
+    seg.className = "meter-seg"
+      + (q.isBonus && isAns ? " bonus-seg" : "")
+      + (isAns ? " done" : "")
+      + (idx === state.index ? " now" : "");
+    bar.appendChild(seg);
+  });
+
+  const done = visible.filter(({ idx }) => !!state.answers[idx]).length;
+  document.getElementById("q-progress").textContent = `${done} / ${visible.length}`;
+}
+
+function renderQ() {
+  const q = state.order[state.index];
+  const kindMap = { scenario: "情景反应", scale: "程度量表", attitude: "态度选择" };
+  document.getElementById("q-kind").textContent = kindMap[q.type] || "情景反应";
+  document.getElementById("q-scene").textContent = q.scene;
+  document.getElementById("q-no").textContent = String(state.index + 1).padStart(2, "0");
+  document.getElementById("q-prompt").textContent = q.prompt;
+
+  const list = document.getElementById("opt-list");
+  list.innerHTML = "";
+  q.options.forEach((opt, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "opt-btn";
+    if (state.answers[state.index] && state.answers[state.index].t === opt.t) {
+      btn.classList.add("picked");
+    }
+    btn.innerHTML = `<span class="opt-key">${String.fromCharCode(65 + idx)}</span><span>${opt.t}</span>`;
+    btn.addEventListener("click", () => pickOpt(idx));
+    list.appendChild(btn);
+  });
+
+  const stamp = document.getElementById("q-stamp");
+  if (state.answers[state.index]) {
+    stamp.textContent = state.answers[state.index].tag ? `已记录 · ${state.answers[state.index].tag}` : "已记录";
+    stamp.className = "q-stamp show";
+  } else {
+    stamp.className = "q-stamp";
+  }
+
+  document.getElementById("btn-prev").disabled = state.index === 0;
+  document.getElementById("btn-next").textContent = state.index === state.order.length - 1 ? "查看结果 →" : "下一题 →";
+  syncBonusVisual();
+  syncMeter();
+}
+
+function pickOpt(idx) {
+  const q = state.order[state.index];
+  const opt = q.options[idx];
+  state.answers[state.index] = { ...opt, scene: q.scene };
+  document.querySelectorAll("#opt-list .opt-btn").forEach((el, i) => el.classList.toggle("picked", i === idx));
+  const stamp = document.getElementById("q-stamp");
+  stamp.textContent = opt.tag ? `已记录 · ${opt.tag}` : "已记录";
+  stamp.className = "q-stamp show";
+  syncBonusVisual();
+  syncMeter();
+}
+
+function prevQ() {
+  if (state.index > 0) { state.index--; renderQ(); }
+}
+
+function nextQ() {
+  if (!state.answers[state.index]) {
+    const stamp = document.getElementById("q-stamp");
+    stamp.textContent = "先选一项";
+    stamp.className = "q-stamp show warn";
+    return;
+  }
+  if (state.index < state.order.length - 1) {
+    state.index++;
+    renderQ();
+  } else {
+    runWait();
+  }
+}
+
+function runWait() {
+  goScreen("screen-wait");
+  const steps = ["洗牌中", "切牌中", "翻面中", "定卡中"];
+  let i = 0;
+  const el = document.getElementById("wait-label");
+  el.textContent = steps[0];
+  const timer = setInterval(() => {
+    i++;
+    if (i < steps.length) {
+      el.textContent = steps[i];
+    } else {
+      clearInterval(timer);
+      state.result = solveResult();
+      runSlam();
+    }
+  }, 460);
+}
+
+function solveResult() {
+  const totals = { M: 0, S: 0, E: 0, R: 0, A: 0, C: 0, D: 0, K: 0 };
+  const valid = state.answers.filter(Boolean);
+  let signature = 0;
+
+  valid.forEach((a, idx) => {
+    if (a.s) {
+      Object.keys(a.s).forEach(k => {
+        totals[k] += a.s[k];
+        signature += a.s[k] * (idx + 3);
+      });
+    }
+  });
+
+  const keys = Object.keys(DIM);
+  const normA = Math.sqrt(keys.reduce((acc, k) => acc + totals[k] * totals[k], 0)) || 1;
+
+  let winner = PROFILES_18[0];
+  let bestSim = -Infinity;
+
+  PROFILES_18.forEach((p, idx) => {
+    let dot = 0;
+    let normB2 = 0;
+    keys.forEach(k => {
+      const bVal = p.vec[k] || 0;
+      dot += totals[k] * bVal;
+      normB2 += bVal * bVal;
+    });
+    const cos = dot / (normA * Math.sqrt(normB2 || 1));
+    const micro = (((signature + idx * 13) % 17) / 17) * 0.08;
+    const scoreFit = cos + micro;
+    if (scoreFit > bestSim) {
+      bestSim = scoreFit;
+      winner = p;
+    }
+  });
+
+  const vals = Object.values(totals);
+  const maxV = Math.max(...vals);
+  const minV = Math.min(...vals);
+  const spread = maxV - minV;
+  const finalScore = Math.min(91, Math.max(68, 69 + Math.min(12, Math.round(maxV * 0.3)) + Math.min(7, Math.round(spread * 0.22)) + (signature % 4)));
+
+  const dims = {};
+  keys.forEach(k => {
+    dims[k] = Math.min(94, Math.max(48, Math.round(50 + (totals[k] || 0) * 1.4)));
+  });
+
+  const evidences = shuffle(valid).slice(0, 2).map((ans, idx) => {
+    const firstDim = ans.s ? Object.keys(ans.s)[0] : "R";
+    const dName = DIM[firstDim] ? DIM[firstDim].name : "反应";
+    return {
+      scene: ans.scene,
+      quote: ans.t,
+      analysis: idx === 0
+        ? `在“${ans.scene}”这题里你选了这句，说明你对“${dName}”特别敏感。表面看挺淡定，其实心里已经悄悄给对方记上一笔了。`
+        : `一遇到“${ans.scene}”，你就选了“${ans.tag || ans.t}”。说明真到了带点拉扯的场合，你的本能反应比脑子转得还快。`
+    };
+  });
+
+  return {
+    profile: winner,
+    score: finalScore,
+    dims,
+    evidences
+  };
+}
+
+function animateScore(el, target, duration = 920) {
+  if (!el) return;
+  const prevId = scoreTimers.get(el);
+  if (prevId) cancelAnimationFrame(prevId);
+
+  const startNum = Math.max(15, target - 34);
+  const startTime = performance.now();
+  el.textContent = String(startNum);
+
+  function tick(now) {
+    const t = Math.min(1, (now - startTime) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const cur = Math.round(startNum + (target - startNum) * eased);
+    el.textContent = String(cur);
+    if (t < 1) {
+      scoreTimers.set(el, requestAnimationFrame(tick));
+    } else {
+      el.textContent = String(target);
+      scoreTimers.delete(el);
+    }
+  }
+
+  scoreTimers.set(el, requestAnimationFrame(tick));
+}
+
+function runSlam() {
+  const r = state.result;
+  const p = r.profile;
+  renderReport({ skipScoreAnim: true, skipLand: true });
+  goScreen("screen-result");
+
+  const hero = document.getElementById("hero-card");
+  hero.classList.remove("landed");
+
+  const layer = document.getElementById("slam-layer");
+  const card = document.getElementById("slam-card");
+  const slScore = document.getElementById("sl-score");
+  const rScore = document.getElementById("r-score");
+
+  card.style.setProperty("--slam-c", p.accent);
+  document.getElementById("sl-badge").textContent = p.badge;
+  document.getElementById("sl-title").textContent = p.name;
+  document.getElementById("sl-verdict").textContent = p.verdict;
+  slScore.textContent = "0";
+  rScore.textContent = String(r.score);
+
+  const chips = document.getElementById("sl-chips");
+  chips.innerHTML = "";
+  p.chips.forEach(c => {
+    const s = document.createElement("span");
+    s.textContent = c;
+    chips.appendChild(s);
+  });
+
+  layer.classList.remove("fading");
+  card.className = "slam-card";
+  layer.classList.add("active");
+
+  requestAnimationFrame(() => {
+    card.classList.add("ready");
+    animateScore(slScore, r.score, 920);
+
+    setTimeout(() => {
+      card.classList.add("drop");
+      layer.classList.add("fading");
+      hero.classList.add("landed");
+      animateScore(rScore, r.score, 650);
+
+      setTimeout(() => {
+        layer.classList.remove("active", "fading");
+        card.className = "slam-card";
+      }, 380);
+    }, 1350);
+  });
+}
+
+function renderReport(opts = {}) {
+  const r = state.result;
+  const p = r.profile;
+  const hero = document.getElementById("hero-card");
+  hero.style.setProperty("--accent-c", p.accent);
+  document.querySelector(".nemesis-box").style.setProperty("--accent-c", p.accent);
+
+  hero.querySelector("#r-badge").textContent = p.badge;
+  hero.querySelector("#r-title").textContent = p.name;
+  hero.querySelector("#r-verdict").textContent = p.verdict;
+
+  if (!opts.skipLand) {
+    requestAnimationFrame(() => hero.classList.add("landed"));
+  }
+  if (!opts.skipScoreAnim) {
+    animateScore(document.getElementById("r-score"), r.score, 720);
+  }
+
+  const chips = document.getElementById("r-chips");
+  chips.innerHTML = "";
+  p.chips.forEach(c => {
+    const s = document.createElement("span");
+    s.textContent = c;
+    chips.appendChild(s);
+  });
+
+  document.getElementById("r-portrait").textContent = p.portrait;
+  document.getElementById("r-defense").textContent = p.defense;
+
+  document.getElementById("r-s1-t").textContent = p.s1t;
+  document.getElementById("r-s1-d").textContent = p.s1d;
+  document.getElementById("r-s2-t").textContent = p.s2t;
+  document.getElementById("r-s2-d").textContent = p.s2d;
+  document.getElementById("r-s3-t").textContent = p.s3t;
+  document.getElementById("r-s3-d").textContent = p.s3d;
+
+  const evBox = document.getElementById("r-ev-grid");
+  evBox.innerHTML = "";
+  r.evidences.forEach(ev => {
+    const d = document.createElement("div");
+    d.className = "ev-box";
+    d.innerHTML = `<div class="ev-sc">${ev.scene}</div><div class="ev-qt">“${ev.quote}”</div><p class="ev-an">${ev.analysis}</p>`;
+    evBox.appendChild(d);
+  });
+
+  document.getElementById("r-blind").textContent = p.blind;
+  document.getElementById("r-advice").textContent = p.advice;
+
+  const dimsEl = document.getElementById("r-dims");
+  dimsEl.innerHTML = "";
+  Object.keys(DIM).forEach(k => {
+    const val = r.dims[k] || 65;
+    const row = document.createElement("div");
+    row.className = "d-row";
+    row.innerHTML = `<div class="d-name">${DIM[k].name}</div><div class="d-track"><div class="d-fill" style="width:${val}%;background:${p.accent}"></div></div><div class="d-num">${val}</div>`;
+    dimsEl.appendChild(row);
+  });
+
+  document.getElementById("r-counter-t").textContent = p.counterT;
+  document.getElementById("r-counter-d").textContent = p.counterD;
+}
+
+function openPoster() {
+  if (!state.result) return;
+  document.getElementById("poster-modal").classList.add("active");
+  drawPosterCanvas();
+}
+function closePoster() {
+  document.getElementById("poster-modal").classList.remove("active");
+}
+function savePoster() {
+  const c = document.getElementById("poster-canvas");
+  const a = document.createElement("a");
+  a.download = `${state.result.profile.name}·破防对话卡.png`;
+  a.href = c.toDataURL("image/png");
+  a.click();
+}
+function rRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function wrapLines(ctx, text, maxWidth) {
+  let cur = "", out = [];
+  for (const ch of text) {
+    const test = cur + ch;
+    if (ctx.measureText(test).width > maxWidth && cur) {
+      out.push(cur);
+      cur = ch;
+    } else {
+      cur = test;
+    }
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+
+function drawPosterCanvas() {
+  const r = state.result, p = r.profile;
+  const canvas = document.getElementById("poster-canvas");
+  const ctx = canvas.getContext("2d");
+  const w = 1080, h = 1440;
+  ctx.clearRect(0, 0, w, h);
+
+  ctx.fillStyle = "#F4F9FC";
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, w, 168);
+  ctx.fillStyle = "#0E1015";
+  ctx.font = "950 38px system-ui,-apple-system,sans-serif";
+  ctx.fillText(`心动档案 · ${p.name}`, 56, 78);
+  ctx.fillStyle = p.accent;
+  ctx.font = "850 23px system-ui,-apple-system,sans-serif";
+  ctx.fillText(`拿捏指数 ${r.score}  |  ${p.badge}`, 56, 124);
+  ctx.fillStyle = "#0E1015";
+  ctx.fillRect(0, 166, w, 3);
+
+  let y = 228;
+  const bubbleMaxW = 740;
+  const lines = p.dialogue || [];
+
+  lines.forEach(item => {
+    const isFriend = item.speaker === "闺蜜";
+    const fz = 29;
+    const lh = 43;
+    ctx.font = `650 ${fz}px system-ui,-apple-system,sans-serif`;
+    const wrapped = wrapLines(ctx, item.text, bubbleMaxW - 64);
+    const bh = wrapped.length * lh + 38;
+
+    ctx.font = "850 19px system-ui,-apple-system,sans-serif";
+    if (isFriend) {
+      ctx.fillStyle = "#586274";
+      ctx.textAlign = "left";
+      ctx.fillText("旁观闺蜜", 56, y - 10);
+
+      ctx.fillStyle = "#FFFFFF";
+      rRect(ctx, 56, y, bubbleMaxW, bh, 14);
+      ctx.fill();
+      ctx.strokeStyle = "#0E1015";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = "#0E1015";
+      ctx.font = `650 ${fz}px system-ui,-apple-system,sans-serif`;
+      wrapped.forEach((l, idx) => ctx.fillText(l, 88, y + 44 + idx * lh));
+    } else {
+      const bx = w - bubbleMaxW - 56;
+      ctx.fillStyle = "#586274";
+      ctx.textAlign = "right";
+      ctx.fillText("嘴硬的你", w - 56, y - 10);
+      ctx.textAlign = "left";
+
+      ctx.fillStyle = p.accent;
+      rRect(ctx, bx, y, bubbleMaxW, bh, 14);
+      ctx.fill();
+      ctx.strokeStyle = "#0E1015";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `650 ${fz}px system-ui,-apple-system,sans-serif`;
+      wrapped.forEach((l, idx) => ctx.fillText(l, bx + 32, y + 44 + idx * lh));
+    }
+
+    y += bh + 42;
+  });
+
+  const vTop = 1040;
+  ctx.fillStyle = "#0E1015";
+  ctx.fillRect(0, vTop, w, h - vTop);
+
+  ctx.fillStyle = p.accent;
+  ctx.fillRect(56, vTop + 48, 120, 7);
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "950 48px system-ui,-apple-system,sans-serif";
+  const punchLines = wrapLines(ctx, p.posterPunch || p.verdict, 960);
+  let py = vTop + 126;
+  punchLines.forEach(l => {
+    ctx.fillText(l, 56, py);
+    py += 68;
+  });
+
+  ctx.fillStyle = "#9AA2B2";
+  ctx.font = "700 22px system-ui,-apple-system,sans-serif";
+  ctx.fillText(`心动档案 · ${p.chips.join(" / ")}`, 56, h - 46);
+}
+
+function backHome() {
+  state.order = [];
+  state.answers = [];
+  state.index = 0;
+  state.result = null;
+  goScreen("screen-start");
+}
+</script>
+</body>
+</html>
